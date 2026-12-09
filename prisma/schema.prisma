@@ -512,3 +512,48 @@ enum CustomerStatus {
   PAUSED
   CANCELLED
 }
+
+/// Uploaded company expense receipt / tax invoice, grouped by `monthKey` (YYYY-MM).
+model ExpenseBill {
+  id              Int               @id @default(autoincrement())
+  billDate        DateTime
+  /// Month bucket in `YYYY-MM` format (derived from `billDate`).
+  monthKey        String
+  supplierName    String
+  supplierTrn     String?
+  invoiceNo       String?
+  paymentMethod   String?
+  netTotal        Float             @default(0)
+  vatTotal        Float             @default(0)
+  grandTotal      Float             @default(0)
+  /// Compressed receipt image as data URL (loaded only on single-bill view).
+  imageData       String?
+  imageFileName   String?
+  notes           String?
+  createdByUserId Int?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  items           ExpenseBillItem[]
+
+  @@index([monthKey])
+  @@index([billDate])
+  @@index([supplierName])
+}
+
+/// Line item belonging to an `ExpenseBill` (maps 1:1 to rows in `templates/Template Bills.xlsx`).
+model ExpenseBillItem {
+  id            Int         @id @default(autoincrement())
+  billId        Int
+  bill          ExpenseBill @relation(fields: [billId], references: [id], onDelete: Cascade)
+  sortOrder     Int         @default(0)
+  description   String
+  unit          String?
+  qty           Float       @default(1)
+  unitPrice     Float       @default(0)
+  netAmount     Float       @default(0)
+  vatPercent    Float       @default(5)
+  vatAmount     Float       @default(0)
+  amountInclVat Float       @default(0)
+
+  @@index([billId])
+}

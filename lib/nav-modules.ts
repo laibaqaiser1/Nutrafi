@@ -20,6 +20,12 @@ export const NAV_MODULE_DEFINITIONS = [
     href: '/delivery-stats',
     permissionKey: PK.moduleReports,
   },
+  {
+    key: 'expenses',
+    name: 'Expenses',
+    href: '/expenses',
+    permissionKey: PK.moduleReports,
+  },
   { key: 'whatsapp', name: 'WhatsApp', href: '/whatsapp', permissionKey: PK.moduleCustomers },
   {
     key: 'whatsapp-agent',

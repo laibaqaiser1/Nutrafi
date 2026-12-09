@@ -66,7 +66,9 @@ export const ModelName = {
   WhatsAppMessage: 'WhatsAppMessage',
   WhatsAppAgentRun: 'WhatsAppAgentRun',
   WhatsAppAgentAction: 'WhatsAppAgentAction',
-  WhatsAppPendingAction: 'WhatsAppPendingAction'
+  WhatsAppPendingAction: 'WhatsAppPendingAction',
+  ExpenseBill: 'ExpenseBill',
+  ExpenseBillItem: 'ExpenseBillItem'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -422,6 +424,45 @@ export const WhatsAppPendingActionScalarFieldEnum = {
 } as const
 
 export type WhatsAppPendingActionScalarFieldEnum = (typeof WhatsAppPendingActionScalarFieldEnum)[keyof typeof WhatsAppPendingActionScalarFieldEnum]
+
+
+export const ExpenseBillScalarFieldEnum = {
+  id: 'id',
+  billDate: 'billDate',
+  monthKey: 'monthKey',
+  supplierName: 'supplierName',
+  supplierTrn: 'supplierTrn',
+  invoiceNo: 'invoiceNo',
+  paymentMethod: 'paymentMethod',
+  netTotal: 'netTotal',
+  vatTotal: 'vatTotal',
+  grandTotal: 'grandTotal',
+  imageData: 'imageData',
+  imageFileName: 'imageFileName',
+  notes: 'notes',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseBillScalarFieldEnum = (typeof ExpenseBillScalarFieldEnum)[keyof typeof ExpenseBillScalarFieldEnum]
+
+
+export const ExpenseBillItemScalarFieldEnum = {
+  id: 'id',
+  billId: 'billId',
+  sortOrder: 'sortOrder',
+  description: 'description',
+  unit: 'unit',
+  qty: 'qty',
+  unitPrice: 'unitPrice',
+  netAmount: 'netAmount',
+  vatPercent: 'vatPercent',
+  vatAmount: 'vatAmount',
+  amountInclVat: 'amountInclVat'
+} as const
+
+export type ExpenseBillItemScalarFieldEnum = (typeof ExpenseBillItemScalarFieldEnum)[keyof typeof ExpenseBillItemScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -407,7 +407,9 @@ export const ModelName = {
   WhatsAppMessage: 'WhatsAppMessage',
   WhatsAppAgentRun: 'WhatsAppAgentRun',
   WhatsAppAgentAction: 'WhatsAppAgentAction',
-  WhatsAppPendingAction: 'WhatsAppPendingAction'
+  WhatsAppPendingAction: 'WhatsAppPendingAction',
+  ExpenseBill: 'ExpenseBill',
+  ExpenseBillItem: 'ExpenseBillItem'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -423,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "permission" | "rolePermission" | "dish" | "mealPlanTemplate" | "mealPlanTemplateItem" | "customer" | "customerLocation" | "plan" | "mealPlan" | "mealPlanHistory" | "mealPlanItem" | "payment" | "whatsAppConversation" | "whatsAppMessage" | "whatsAppAgentRun" | "whatsAppAgentAction" | "whatsAppPendingAction"
+    modelProps: "user" | "permission" | "rolePermission" | "dish" | "mealPlanTemplate" | "mealPlanTemplateItem" | "customer" | "customerLocation" | "plan" | "mealPlan" | "mealPlanHistory" | "mealPlanItem" | "payment" | "whatsAppConversation" | "whatsAppMessage" | "whatsAppAgentRun" | "whatsAppAgentAction" | "whatsAppPendingAction" | "expenseBill" | "expenseBillItem"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1759,6 +1761,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ExpenseBill: {
+      payload: Prisma.$ExpenseBillPayload<ExtArgs>
+      fields: Prisma.ExpenseBillFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExpenseBillFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExpenseBillFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillPayload>
+        }
+        findFirst: {
+          args: Prisma.ExpenseBillFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExpenseBillFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillPayload>
+        }
+        findMany: {
+          args: Prisma.ExpenseBillFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillPayload>[]
+        }
+        create: {
+          args: Prisma.ExpenseBillCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillPayload>
+        }
+        createMany: {
+          args: Prisma.ExpenseBillCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExpenseBillCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillPayload>[]
+        }
+        delete: {
+          args: Prisma.ExpenseBillDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillPayload>
+        }
+        update: {
+          args: Prisma.ExpenseBillUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExpenseBillDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExpenseBillUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExpenseBillUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExpenseBillUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillPayload>
+        }
+        aggregate: {
+          args: Prisma.ExpenseBillAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExpenseBill>
+        }
+        groupBy: {
+          args: Prisma.ExpenseBillGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExpenseBillGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExpenseBillCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExpenseBillCountAggregateOutputType> | number
+        }
+      }
+    }
+    ExpenseBillItem: {
+      payload: Prisma.$ExpenseBillItemPayload<ExtArgs>
+      fields: Prisma.ExpenseBillItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExpenseBillItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExpenseBillItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillItemPayload>
+        }
+        findFirst: {
+          args: Prisma.ExpenseBillItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExpenseBillItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillItemPayload>
+        }
+        findMany: {
+          args: Prisma.ExpenseBillItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillItemPayload>[]
+        }
+        create: {
+          args: Prisma.ExpenseBillItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillItemPayload>
+        }
+        createMany: {
+          args: Prisma.ExpenseBillItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExpenseBillItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillItemPayload>[]
+        }
+        delete: {
+          args: Prisma.ExpenseBillItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillItemPayload>
+        }
+        update: {
+          args: Prisma.ExpenseBillItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExpenseBillItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExpenseBillItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExpenseBillItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExpenseBillItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBillItemPayload>
+        }
+        aggregate: {
+          args: Prisma.ExpenseBillItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExpenseBillItem>
+        }
+        groupBy: {
+          args: Prisma.ExpenseBillItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExpenseBillItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExpenseBillItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExpenseBillItemCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2135,6 +2285,45 @@ export const WhatsAppPendingActionScalarFieldEnum = {
 } as const
 
 export type WhatsAppPendingActionScalarFieldEnum = (typeof WhatsAppPendingActionScalarFieldEnum)[keyof typeof WhatsAppPendingActionScalarFieldEnum]
+
+
+export const ExpenseBillScalarFieldEnum = {
+  id: 'id',
+  billDate: 'billDate',
+  monthKey: 'monthKey',
+  supplierName: 'supplierName',
+  supplierTrn: 'supplierTrn',
+  invoiceNo: 'invoiceNo',
+  paymentMethod: 'paymentMethod',
+  netTotal: 'netTotal',
+  vatTotal: 'vatTotal',
+  grandTotal: 'grandTotal',
+  imageData: 'imageData',
+  imageFileName: 'imageFileName',
+  notes: 'notes',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseBillScalarFieldEnum = (typeof ExpenseBillScalarFieldEnum)[keyof typeof ExpenseBillScalarFieldEnum]
+
+
+export const ExpenseBillItemScalarFieldEnum = {
+  id: 'id',
+  billId: 'billId',
+  sortOrder: 'sortOrder',
+  description: 'description',
+  unit: 'unit',
+  qty: 'qty',
+  unitPrice: 'unitPrice',
+  netAmount: 'netAmount',
+  vatPercent: 'vatPercent',
+  vatAmount: 'vatAmount',
+  amountInclVat: 'amountInclVat'
+} as const
+
+export type ExpenseBillItemScalarFieldEnum = (typeof ExpenseBillItemScalarFieldEnum)[keyof typeof ExpenseBillItemScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2526,6 +2715,8 @@ export type GlobalOmitConfig = {
   whatsAppAgentRun?: Prisma.WhatsAppAgentRunOmit
   whatsAppAgentAction?: Prisma.WhatsAppAgentActionOmit
   whatsAppPendingAction?: Prisma.WhatsAppPendingActionOmit
+  expenseBill?: Prisma.ExpenseBillOmit
+  expenseBillItem?: Prisma.ExpenseBillItemOmit
 }
 
 /* Types for Logging */

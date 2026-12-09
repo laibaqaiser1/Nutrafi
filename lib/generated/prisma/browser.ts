@@ -108,3 +108,13 @@ export type WhatsAppAgentAction = Prisma.WhatsAppAgentActionModel
  * Multi-turn state: dish choice, batch clarifications, replace meal.
  */
 export type WhatsAppPendingAction = Prisma.WhatsAppPendingActionModel
+/**
+ * Model ExpenseBill
+ * Uploaded company expense receipt / tax invoice, grouped by `monthKey` (YYYY-MM).
+ */
+export type ExpenseBill = Prisma.ExpenseBillModel
+/**
+ * Model ExpenseBillItem
+ * Line item belonging to an `ExpenseBill` (maps 1:1 to rows in `templates/Template Bills.xlsx`).
+ */
+export type ExpenseBillItem = Prisma.ExpenseBillItemModel
