@@ -1,3 +1,5 @@
+import { resolveExpenseCategory, type ExpenseGroup } from './categories'
+
 export interface ExpenseBillItemInput {
   description: string
   unit: string | null
@@ -7,6 +9,9 @@ export interface ExpenseBillItemInput {
   vatPercent: number
   vatAmount: number
   amountInclVat: number
+  group: ExpenseGroup | null
+  category: string | null
+  subCategory: string | null
 }
 
 export interface ExpenseBillInput {
@@ -64,7 +69,9 @@ export function toNumber(v: unknown, fallback = 0): number {
 /**
  * Reconcile a single line item's math so netAmount + vatAmount === amountInclVat.
  */
-export function normalizeExpenseItem(raw: Partial<ExpenseBillItemInput>): ExpenseBillItemInput {
+export function normalizeExpenseItem(
+  raw: Partial<ExpenseBillItemInput> & { supplierName?: string | null }
+): ExpenseBillItemInput {
   const description = String(raw.description ?? '').trim() || 'Item'
   const unit = raw.unit != null && String(raw.unit).trim() !== '' ? String(raw.unit).trim() : null
   const qty = toNumber(raw.qty, 1) || 1
@@ -115,6 +122,14 @@ export function normalizeExpenseItem(raw: Partial<ExpenseBillItemInput>): Expens
     vatPercent = 0
   }
 
+  const classified = resolveExpenseCategory({
+    group: raw.group,
+    category: raw.category,
+    subCategory: raw.subCategory,
+    description,
+    supplierName: raw.supplierName,
+  })
+
   return {
     description,
     unit,
@@ -124,6 +139,9 @@ export function normalizeExpenseItem(raw: Partial<ExpenseBillItemInput>): Expens
     vatPercent: round2(vatPercent),
     vatAmount: round2(vatAmount),
     amountInclVat: round2(amountInclVat),
+    group: classified.group,
+    category: classified.category,
+    subCategory: classified.subCategory,
   }
 }
 

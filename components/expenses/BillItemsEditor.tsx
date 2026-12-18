@@ -1,6 +1,14 @@
 'use client'
 
 import {
+  CATEGORY_TREE,
+  categoriesForGroup,
+  defaultCategoryForGroup,
+  EXPENSE_GROUPS,
+  subCategoriesFor,
+  type ExpenseGroup,
+} from '@/lib/expenses/categories'
+import {
   recalculateBillTotals,
   round2,
   type ExpenseBillInput,
@@ -61,6 +69,9 @@ export function BillItemsEditor({ value, onChange, disabled }: BillItemsEditorPr
         vatPercent: 5,
         vatAmount: 0,
         amountInclVat: 0,
+        group: 'COGS',
+        category: 'Inventory',
+        subCategory: 'Other Items',
       },
     ]
     onChange({ ...value, items: nextItems })
@@ -145,6 +156,8 @@ export function BillItemsEditor({ value, onChange, disabled }: BillItemsEditorPr
             <thead className="bg-nutrafi-primary text-white">
               <tr>
                 <th className="px-2 py-2 text-left font-semibold min-w-[180px]">Item description</th>
+                <th className="px-2 py-2 text-left font-semibold w-24">Group</th>
+                <th className="px-2 py-2 text-left font-semibold min-w-[140px]">Sub-category</th>
                 <th className="px-2 py-2 text-left font-semibold w-20">Unit</th>
                 <th className="px-2 py-2 text-right font-semibold w-16">Qty</th>
                 <th className="px-2 py-2 text-right font-semibold w-20">Unit price</th>
@@ -156,7 +169,16 @@ export function BillItemsEditor({ value, onChange, disabled }: BillItemsEditorPr
               </tr>
             </thead>
             <tbody>
-              {value.items.map((item, idx) => (
+              {value.items.map((item, idx) => {
+                const group = (item.group ?? 'COGS') as ExpenseGroup
+                const category = item.category || categoriesForGroup(group)[0]
+                const subOptions = subCategoriesFor(group, category)
+                const subValue = item.subCategory || subOptions[0] || ''
+                const subChoices =
+                  category === 'Inventory' && subValue && !subOptions.includes(subValue)
+                    ? [...subOptions, subValue]
+                    : subOptions
+                return (
                 <tr key={idx} className="border-t border-gray-100">
                   <td className="p-1.5">
                     <input
@@ -166,6 +188,88 @@ export function BillItemsEditor({ value, onChange, disabled }: BillItemsEditorPr
                       onChange={(e) => updateItem(idx, { description: e.target.value })}
                       className="w-full px-2 py-1 border border-gray-200 rounded text-xs"
                     />
+                  </td>
+                  <td className="p-1.5">
+                    <select
+                      disabled={disabled}
+                      value={group}
+                      onChange={(e) => {
+                        const nextGroup = e.target.value as ExpenseGroup
+                        updateItem(idx, defaultCategoryForGroup(nextGroup))
+                      }}
+                      className="w-full px-1.5 py-1 border border-gray-200 rounded text-xs"
+                    >
+                      {EXPENSE_GROUPS.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="p-1.5">
+                    <div className="flex flex-col gap-1">
+                      {group === 'COGS' && (
+                        <select
+                          disabled={disabled}
+                          value={category}
+                          onChange={(e) => {
+                            const nextCategory = e.target.value
+                            const firstSub = subCategoriesFor(group, nextCategory)[0] ?? ''
+                            updateItem(idx, {
+                              group,
+                              category: nextCategory,
+                              subCategory: firstSub,
+                            })
+                          }}
+                          className="w-full px-1.5 py-1 border border-gray-200 rounded text-xs"
+                        >
+                          {CATEGORY_TREE.COGS.map((c) => (
+                            <option key={c.category} value={c.category}>
+                              {c.category}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      {group === 'CAPEX' ? (
+                        <span className="px-1 text-[11px] text-gray-600">Kitchen Supplies</span>
+                      ) : (
+                        <select
+                          disabled={disabled}
+                          value={group === 'OPEX' ? category : subValue}
+                          onChange={(e) => {
+                            const next = e.target.value
+                            if (group === 'OPEX') {
+                              updateItem(idx, { group, category: next, subCategory: next })
+                            } else {
+                              updateItem(idx, { group, category, subCategory: next })
+                            }
+                          }}
+                          className="w-full px-1.5 py-1 border border-gray-200 rounded text-xs"
+                        >
+                          {(group === 'OPEX' ? ['OPEX', 'Mess'] : subChoices).map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      {group === 'COGS' && category === 'Inventory' && (
+                        <input
+                          type="text"
+                          disabled={disabled}
+                          placeholder="Or type item name"
+                          value={subValue}
+                          onChange={(e) =>
+                            updateItem(idx, {
+                              group,
+                              category: 'Inventory',
+                              subCategory: e.target.value,
+                            })
+                          }
+                          className="w-full px-1.5 py-1 border border-gray-200 rounded text-xs"
+                        />
+                      )}
+                    </div>
                   </td>
                   <td className="p-1.5">
                     <input
@@ -255,7 +359,8 @@ export function BillItemsEditor({ value, onChange, disabled }: BillItemsEditorPr
                     )}
                   </td>
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
           </table>
         </div>

@@ -62,6 +62,9 @@ export type ExpenseBillItemMinAggregateOutputType = {
   vatPercent: number | null
   vatAmount: number | null
   amountInclVat: number | null
+  group: string | null
+  category: string | null
+  subCategory: string | null
 }
 
 export type ExpenseBillItemMaxAggregateOutputType = {
@@ -76,6 +79,9 @@ export type ExpenseBillItemMaxAggregateOutputType = {
   vatPercent: number | null
   vatAmount: number | null
   amountInclVat: number | null
+  group: string | null
+  category: string | null
+  subCategory: string | null
 }
 
 export type ExpenseBillItemCountAggregateOutputType = {
@@ -90,6 +96,9 @@ export type ExpenseBillItemCountAggregateOutputType = {
   vatPercent: number
   vatAmount: number
   amountInclVat: number
+  group: number
+  category: number
+  subCategory: number
   _all: number
 }
 
@@ -130,6 +139,9 @@ export type ExpenseBillItemMinAggregateInputType = {
   vatPercent?: true
   vatAmount?: true
   amountInclVat?: true
+  group?: true
+  category?: true
+  subCategory?: true
 }
 
 export type ExpenseBillItemMaxAggregateInputType = {
@@ -144,6 +156,9 @@ export type ExpenseBillItemMaxAggregateInputType = {
   vatPercent?: true
   vatAmount?: true
   amountInclVat?: true
+  group?: true
+  category?: true
+  subCategory?: true
 }
 
 export type ExpenseBillItemCountAggregateInputType = {
@@ -158,6 +173,9 @@ export type ExpenseBillItemCountAggregateInputType = {
   vatPercent?: true
   vatAmount?: true
   amountInclVat?: true
+  group?: true
+  category?: true
+  subCategory?: true
   _all?: true
 }
 
@@ -259,6 +277,9 @@ export type ExpenseBillItemGroupByOutputType = {
   vatPercent: number
   vatAmount: number
   amountInclVat: number
+  group: string | null
+  category: string | null
+  subCategory: string | null
   _count: ExpenseBillItemCountAggregateOutputType | null
   _avg: ExpenseBillItemAvgAggregateOutputType | null
   _sum: ExpenseBillItemSumAggregateOutputType | null
@@ -296,6 +317,9 @@ export type ExpenseBillItemWhereInput = {
   vatPercent?: Prisma.FloatFilter<"ExpenseBillItem"> | number
   vatAmount?: Prisma.FloatFilter<"ExpenseBillItem"> | number
   amountInclVat?: Prisma.FloatFilter<"ExpenseBillItem"> | number
+  group?: Prisma.StringNullableFilter<"ExpenseBillItem"> | string | null
+  category?: Prisma.StringNullableFilter<"ExpenseBillItem"> | string | null
+  subCategory?: Prisma.StringNullableFilter<"ExpenseBillItem"> | string | null
   bill?: Prisma.XOR<Prisma.ExpenseBillScalarRelationFilter, Prisma.ExpenseBillWhereInput>
 }
 
@@ -311,6 +335,9 @@ export type ExpenseBillItemOrderByWithRelationInput = {
   vatPercent?: Prisma.SortOrder
   vatAmount?: Prisma.SortOrder
   amountInclVat?: Prisma.SortOrder
+  group?: Prisma.SortOrderInput | Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  subCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   bill?: Prisma.ExpenseBillOrderByWithRelationInput
 }
 
@@ -329,6 +356,9 @@ export type ExpenseBillItemWhereUniqueInput = Prisma.AtLeast<{
   vatPercent?: Prisma.FloatFilter<"ExpenseBillItem"> | number
   vatAmount?: Prisma.FloatFilter<"ExpenseBillItem"> | number
   amountInclVat?: Prisma.FloatFilter<"ExpenseBillItem"> | number
+  group?: Prisma.StringNullableFilter<"ExpenseBillItem"> | string | null
+  category?: Prisma.StringNullableFilter<"ExpenseBillItem"> | string | null
+  subCategory?: Prisma.StringNullableFilter<"ExpenseBillItem"> | string | null
   bill?: Prisma.XOR<Prisma.ExpenseBillScalarRelationFilter, Prisma.ExpenseBillWhereInput>
 }, "id">
 
@@ -344,6 +374,9 @@ export type ExpenseBillItemOrderByWithAggregationInput = {
   vatPercent?: Prisma.SortOrder
   vatAmount?: Prisma.SortOrder
   amountInclVat?: Prisma.SortOrder
+  group?: Prisma.SortOrderInput | Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  subCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ExpenseBillItemCountOrderByAggregateInput
   _avg?: Prisma.ExpenseBillItemAvgOrderByAggregateInput
   _max?: Prisma.ExpenseBillItemMaxOrderByAggregateInput
@@ -366,6 +399,9 @@ export type ExpenseBillItemScalarWhereWithAggregatesInput = {
   vatPercent?: Prisma.FloatWithAggregatesFilter<"ExpenseBillItem"> | number
   vatAmount?: Prisma.FloatWithAggregatesFilter<"ExpenseBillItem"> | number
   amountInclVat?: Prisma.FloatWithAggregatesFilter<"ExpenseBillItem"> | number
+  group?: Prisma.StringNullableWithAggregatesFilter<"ExpenseBillItem"> | string | null
+  category?: Prisma.StringNullableWithAggregatesFilter<"ExpenseBillItem"> | string | null
+  subCategory?: Prisma.StringNullableWithAggregatesFilter<"ExpenseBillItem"> | string | null
 }
 
 export type ExpenseBillItemCreateInput = {
@@ -378,6 +414,9 @@ export type ExpenseBillItemCreateInput = {
   vatPercent?: number
   vatAmount?: number
   amountInclVat?: number
+  group?: string | null
+  category?: string | null
+  subCategory?: string | null
   bill: Prisma.ExpenseBillCreateNestedOneWithoutItemsInput
 }
 
@@ -393,6 +432,9 @@ export type ExpenseBillItemUncheckedCreateInput = {
   vatPercent?: number
   vatAmount?: number
   amountInclVat?: number
+  group?: string | null
+  category?: string | null
+  subCategory?: string | null
 }
 
 export type ExpenseBillItemUpdateInput = {
@@ -405,6 +447,9 @@ export type ExpenseBillItemUpdateInput = {
   vatPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   vatAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   amountInclVat?: Prisma.FloatFieldUpdateOperationsInput | number
+  group?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bill?: Prisma.ExpenseBillUpdateOneRequiredWithoutItemsNestedInput
 }
 
@@ -420,6 +465,9 @@ export type ExpenseBillItemUncheckedUpdateInput = {
   vatPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   vatAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   amountInclVat?: Prisma.FloatFieldUpdateOperationsInput | number
+  group?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ExpenseBillItemCreateManyInput = {
@@ -434,6 +482,9 @@ export type ExpenseBillItemCreateManyInput = {
   vatPercent?: number
   vatAmount?: number
   amountInclVat?: number
+  group?: string | null
+  category?: string | null
+  subCategory?: string | null
 }
 
 export type ExpenseBillItemUpdateManyMutationInput = {
@@ -446,6 +497,9 @@ export type ExpenseBillItemUpdateManyMutationInput = {
   vatPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   vatAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   amountInclVat?: Prisma.FloatFieldUpdateOperationsInput | number
+  group?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ExpenseBillItemUncheckedUpdateManyInput = {
@@ -460,6 +514,9 @@ export type ExpenseBillItemUncheckedUpdateManyInput = {
   vatPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   vatAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   amountInclVat?: Prisma.FloatFieldUpdateOperationsInput | number
+  group?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ExpenseBillItemListRelationFilter = {
@@ -484,6 +541,9 @@ export type ExpenseBillItemCountOrderByAggregateInput = {
   vatPercent?: Prisma.SortOrder
   vatAmount?: Prisma.SortOrder
   amountInclVat?: Prisma.SortOrder
+  group?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  subCategory?: Prisma.SortOrder
 }
 
 export type ExpenseBillItemAvgOrderByAggregateInput = {
@@ -510,6 +570,9 @@ export type ExpenseBillItemMaxOrderByAggregateInput = {
   vatPercent?: Prisma.SortOrder
   vatAmount?: Prisma.SortOrder
   amountInclVat?: Prisma.SortOrder
+  group?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  subCategory?: Prisma.SortOrder
 }
 
 export type ExpenseBillItemMinOrderByAggregateInput = {
@@ -524,6 +587,9 @@ export type ExpenseBillItemMinOrderByAggregateInput = {
   vatPercent?: Prisma.SortOrder
   vatAmount?: Prisma.SortOrder
   amountInclVat?: Prisma.SortOrder
+  group?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  subCategory?: Prisma.SortOrder
 }
 
 export type ExpenseBillItemSumOrderByAggregateInput = {
@@ -590,6 +656,9 @@ export type ExpenseBillItemCreateWithoutBillInput = {
   vatPercent?: number
   vatAmount?: number
   amountInclVat?: number
+  group?: string | null
+  category?: string | null
+  subCategory?: string | null
 }
 
 export type ExpenseBillItemUncheckedCreateWithoutBillInput = {
@@ -603,6 +672,9 @@ export type ExpenseBillItemUncheckedCreateWithoutBillInput = {
   vatPercent?: number
   vatAmount?: number
   amountInclVat?: number
+  group?: string | null
+  category?: string | null
+  subCategory?: string | null
 }
 
 export type ExpenseBillItemCreateOrConnectWithoutBillInput = {
@@ -646,6 +718,9 @@ export type ExpenseBillItemScalarWhereInput = {
   vatPercent?: Prisma.FloatFilter<"ExpenseBillItem"> | number
   vatAmount?: Prisma.FloatFilter<"ExpenseBillItem"> | number
   amountInclVat?: Prisma.FloatFilter<"ExpenseBillItem"> | number
+  group?: Prisma.StringNullableFilter<"ExpenseBillItem"> | string | null
+  category?: Prisma.StringNullableFilter<"ExpenseBillItem"> | string | null
+  subCategory?: Prisma.StringNullableFilter<"ExpenseBillItem"> | string | null
 }
 
 export type ExpenseBillItemCreateManyBillInput = {
@@ -659,6 +734,9 @@ export type ExpenseBillItemCreateManyBillInput = {
   vatPercent?: number
   vatAmount?: number
   amountInclVat?: number
+  group?: string | null
+  category?: string | null
+  subCategory?: string | null
 }
 
 export type ExpenseBillItemUpdateWithoutBillInput = {
@@ -671,6 +749,9 @@ export type ExpenseBillItemUpdateWithoutBillInput = {
   vatPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   vatAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   amountInclVat?: Prisma.FloatFieldUpdateOperationsInput | number
+  group?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ExpenseBillItemUncheckedUpdateWithoutBillInput = {
@@ -684,6 +765,9 @@ export type ExpenseBillItemUncheckedUpdateWithoutBillInput = {
   vatPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   vatAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   amountInclVat?: Prisma.FloatFieldUpdateOperationsInput | number
+  group?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ExpenseBillItemUncheckedUpdateManyWithoutBillInput = {
@@ -697,6 +781,9 @@ export type ExpenseBillItemUncheckedUpdateManyWithoutBillInput = {
   vatPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   vatAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   amountInclVat?: Prisma.FloatFieldUpdateOperationsInput | number
+  group?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -713,6 +800,9 @@ export type ExpenseBillItemSelect<ExtArgs extends runtime.Types.Extensions.Inter
   vatPercent?: boolean
   vatAmount?: boolean
   amountInclVat?: boolean
+  group?: boolean
+  category?: boolean
+  subCategory?: boolean
   bill?: boolean | Prisma.ExpenseBillDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["expenseBillItem"]>
 
@@ -728,6 +818,9 @@ export type ExpenseBillItemSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   vatPercent?: boolean
   vatAmount?: boolean
   amountInclVat?: boolean
+  group?: boolean
+  category?: boolean
+  subCategory?: boolean
   bill?: boolean | Prisma.ExpenseBillDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["expenseBillItem"]>
 
@@ -743,6 +836,9 @@ export type ExpenseBillItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   vatPercent?: boolean
   vatAmount?: boolean
   amountInclVat?: boolean
+  group?: boolean
+  category?: boolean
+  subCategory?: boolean
   bill?: boolean | Prisma.ExpenseBillDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["expenseBillItem"]>
 
@@ -758,9 +854,12 @@ export type ExpenseBillItemSelectScalar = {
   vatPercent?: boolean
   vatAmount?: boolean
   amountInclVat?: boolean
+  group?: boolean
+  category?: boolean
+  subCategory?: boolean
 }
 
-export type ExpenseBillItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "billId" | "sortOrder" | "description" | "unit" | "qty" | "unitPrice" | "netAmount" | "vatPercent" | "vatAmount" | "amountInclVat", ExtArgs["result"]["expenseBillItem"]>
+export type ExpenseBillItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "billId" | "sortOrder" | "description" | "unit" | "qty" | "unitPrice" | "netAmount" | "vatPercent" | "vatAmount" | "amountInclVat" | "group" | "category" | "subCategory", ExtArgs["result"]["expenseBillItem"]>
 export type ExpenseBillItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bill?: boolean | Prisma.ExpenseBillDefaultArgs<ExtArgs>
 }
@@ -788,6 +887,18 @@ export type $ExpenseBillItemPayload<ExtArgs extends runtime.Types.Extensions.Int
     vatPercent: number
     vatAmount: number
     amountInclVat: number
+    /**
+     * COGS | OPEX | CAPEX
+     */
+    group: string | null
+    /**
+     * Inventory | Packing | OPEX | Mess | Kitchen Supplies
+     */
+    category: string | null
+    /**
+     * Clickable item bucket, e.g. Atta, Rice, Potato, OPEX, Mess, Kitchen Supplies
+     */
+    subCategory: string | null
   }, ExtArgs["result"]["expenseBillItem"]>
   composites: {}
 }
@@ -1223,6 +1334,9 @@ export interface ExpenseBillItemFieldRefs {
   readonly vatPercent: Prisma.FieldRef<"ExpenseBillItem", 'Float'>
   readonly vatAmount: Prisma.FieldRef<"ExpenseBillItem", 'Float'>
   readonly amountInclVat: Prisma.FieldRef<"ExpenseBillItem", 'Float'>
+  readonly group: Prisma.FieldRef<"ExpenseBillItem", 'String'>
+  readonly category: Prisma.FieldRef<"ExpenseBillItem", 'String'>
+  readonly subCategory: Prisma.FieldRef<"ExpenseBillItem", 'String'>
 }
     
 

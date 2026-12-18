@@ -3,6 +3,7 @@ import { getServerSession } from '@/lib/auth-helpers'
 import { sessionHasPermission } from '@/lib/permissions'
 import { PK } from '@/lib/permission-keys'
 import { prisma, withRetry } from '@/lib/prisma'
+import { resolveExpenseCategory } from '@/lib/expenses/categories'
 import {
   monthKeyFromDateStr,
   normalizeBillDate,
@@ -24,6 +25,9 @@ const itemSchema = z.object({
   vatPercent: z.number().or(z.string()).optional(),
   vatAmount: z.number().or(z.string()).optional(),
   amountInclVat: z.number().or(z.string()).optional(),
+  group: z.string().nullable().optional(),
+  category: z.string().nullable().optional(),
+  subCategory: z.string().nullable().optional(),
 })
 
 const createBillSchema = z.object({
@@ -85,6 +89,9 @@ export async function GET(request: NextRequest) {
                 vatPercent: true,
                 vatAmount: true,
                 amountInclVat: true,
+                group: true,
+                category: true,
+                subCategory: true,
               },
             },
           },
@@ -109,12 +116,52 @@ export async function GET(request: NextRequest) {
         : []
     const hasImageSet = new Set(withImageRows.map((r) => r.id))
 
+    const unclassifiedIds: Array<{
+      id: number
+      group: string
+      category: string
+      subCategory: string
+    }> = []
+
     const rows = bills.map((b) => ({
       ...b,
       billDate: b.billDate.toISOString().slice(0, 10),
       createdAt: b.createdAt.toISOString(),
       hasImage: hasImageSet.has(b.id),
+      items: b.items.map((it) => {
+        const classified = resolveExpenseCategory({
+          group: it.group,
+          category: it.category,
+          subCategory: it.subCategory,
+          description: it.description,
+          supplierName: b.supplierName,
+        })
+        if (!it.group || !it.category || !it.subCategory) {
+          unclassifiedIds.push({ id: it.id, ...classified })
+        }
+        return {
+          ...it,
+          group: classified.group,
+          category: classified.category,
+          subCategory: classified.subCategory,
+        }
+      }),
     }))
+
+    if (unclassifiedIds.length > 0) {
+      await Promise.all(
+        unclassifiedIds.map((row) =>
+          prisma.expenseBillItem.update({
+            where: { id: row.id },
+            data: {
+              group: row.group,
+              category: row.category,
+              subCategory: row.subCategory,
+            },
+          })
+        )
+      )
+    }
 
     const summary = {
       billsCount: rows.length,
@@ -155,7 +202,10 @@ export async function POST(request: NextRequest) {
     const billDateStr = normalizeBillDate(parsed.billDate)
     const monthKey = monthKeyFromDateStr(billDateStr)
     const normalizedItems = parsed.items.map((it) =>
-      normalizeExpenseItem(it as Partial<ExpenseBillItemInput>)
+      normalizeExpenseItem({
+        ...(it as Partial<ExpenseBillItemInput>),
+        supplierName: parsed.supplierName,
+      })
     )
     const totals = recalculateBillTotals(normalizedItems)
 
@@ -190,6 +240,9 @@ export async function POST(request: NextRequest) {
             vatPercent: it.vatPercent,
             vatAmount: it.vatAmount,
             amountInclVat: it.amountInclVat,
+            group: it.group,
+            category: it.category,
+            subCategory: it.subCategory,
           })),
         },
       },

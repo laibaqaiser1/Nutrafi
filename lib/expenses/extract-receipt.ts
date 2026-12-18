@@ -1,3 +1,4 @@
+import { categoryCatalogPrompt } from './categories'
 import {
   normalizeBillDate,
   normalizeExpenseItem,
@@ -37,10 +38,15 @@ Return ONLY a valid JSON object matching this exact schema:
       "netAmount": number,
       "vatPercent": number,
       "vatAmount": number,
-      "amountInclVat": number
+      "amountInclVat": number,
+      "group": "COGS | OPEX | CAPEX",
+      "category": "string",
+      "subCategory": "string"
     }
   ]
 }
+
+${categoryCatalogPrompt()}
 
 Critical rules:
 1. Extract EVERY line item on the receipt into "items". If a receipt has no itemized table, create 1 item summarizing the purchase.
@@ -52,7 +58,8 @@ Critical rules:
 4. Read handwritten numbers carefully (e.g. "12.6" means 12.60, ".90" means 0.90). Cross-check item sums against the printed Subtotal / VAT / Grand Total at the bottom.
 5. Date format on UAE bills is usually DD/MM/YYYY or DD-MM-YY (e.g. 18/11/2026 -> "2026-11-18", 17-11-26 -> "2026-11-17"). Always output ISO "YYYY-MM-DD". If year is cut off, infer 2026.
 6. "supplierName" must be the vendor/seller name at the top of the receipt (NOT the buyer "Nutrafi Kitchen").
-7. All numeric fields must be JSON numbers (not strings).`
+7. All numeric fields must be JSON numbers (not strings).
+8. Every item must include group, category, and subCategory from the chart above.`
 
 async function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms))
@@ -129,9 +136,13 @@ export async function extractReceiptFromImage(params: {
 
       const parsed = JSON.parse(content) as Record<string, unknown>
 
+      const supplierName = String(parsed.supplierName ?? '').trim() || 'Unknown Supplier'
       const rawItems = Array.isArray(parsed.items) ? parsed.items : []
       let items: ExpenseBillItemInput[] = rawItems.map((it) =>
-        normalizeExpenseItem(it as Partial<ExpenseBillItemInput>)
+        normalizeExpenseItem({
+          ...(it as Partial<ExpenseBillItemInput>),
+          supplierName,
+        })
       )
 
       // Fallback single item if model returned empty array but totals exist
@@ -149,6 +160,7 @@ export async function extractReceiptFromImage(params: {
             vatPercent: vat > 0 ? 5 : 0,
             vatAmount: vat,
             amountInclVat: grand,
+            supplierName,
           }),
         ]
       }
@@ -160,7 +172,7 @@ export async function extractReceiptFromImage(params: {
 
       const bill: ExpenseBillInput = {
         billDate: normalizeBillDate(parsed.billDate),
-        supplierName: String(parsed.supplierName ?? '').trim() || 'Unknown Supplier',
+        supplierName,
         supplierTrn:
           parsed.supplierTrn != null && String(parsed.supplierTrn).trim() !== ''
             ? String(parsed.supplierTrn).trim()

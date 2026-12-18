@@ -459,7 +459,10 @@ export const ExpenseBillItemScalarFieldEnum = {
   netAmount: 'netAmount',
   vatPercent: 'vatPercent',
   vatAmount: 'vatAmount',
-  amountInclVat: 'amountInclVat'
+  amountInclVat: 'amountInclVat',
+  group: 'group',
+  category: 'category',
+  subCategory: 'subCategory'
 } as const
 
 export type ExpenseBillItemScalarFieldEnum = (typeof ExpenseBillItemScalarFieldEnum)[keyof typeof ExpenseBillItemScalarFieldEnum]

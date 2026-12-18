@@ -63,6 +63,9 @@ export function BillDetailModal({
             vatPercent: it.vatPercent,
             vatAmount: it.vatAmount,
             amountInclVat: it.amountInclVat,
+            group: it.group,
+            category: it.category,
+            subCategory: it.subCategory,
           })),
         })
       })

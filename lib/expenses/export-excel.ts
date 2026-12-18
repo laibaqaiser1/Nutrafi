@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs'
 import fs from 'fs'
 import path from 'path'
 import { format } from 'date-fns'
+import { resolveExpenseCategory } from './categories'
 import { round2 } from './types'
 
 const TEMPLATE_PATH = path.join(process.cwd(), 'templates', 'Template Bills.xlsx')
@@ -18,6 +19,9 @@ export interface ExpenseSheetRowSource {
     vatPercent: number
     vatAmount: number
     amountInclVat: number
+    group?: string | null
+    category?: string | null
+    subCategory?: string | null
   }>
 }
 
@@ -74,12 +78,16 @@ export async function buildMonthlyExpensesExcelBuffer(
   }
 
   // Give all columns comfortable width so numbers and descriptions never clip
-  const minColWidths = [8, 14, 38, 12, 11, 14, 15, 11, 14, 20, 32]
+  const minColWidths = [8, 14, 38, 12, 11, 14, 15, 11, 14, 20, 32, 12, 18, 20]
   minColWidths.forEach((w, i) => {
     const col = worksheet!.getColumn(i + 1)
     if ((col.width ?? 0) < w) col.width = w
   })
-  worksheet.getRow(1).height = Math.max(worksheet.getRow(1).height ?? 0, 26)
+  const headerRow = worksheet.getRow(1)
+  headerRow.getCell(12).value = 'Group'
+  headerRow.getCell(13).value = 'Category'
+  headerRow.getCell(14).value = 'Sub-Category'
+  headerRow.height = Math.max(headerRow.height ?? 0, 26)
 
   let sr = 1
   let rowIndex = 2
@@ -90,6 +98,13 @@ export async function buildMonthlyExpensesExcelBuffer(
   for (const bill of bills) {
     const dateLabel = format(new Date(bill.billDate), 'dd/MM/yyyy')
     for (const item of bill.items) {
+      const classified = resolveExpenseCategory({
+        group: item.group,
+        category: item.category,
+        subCategory: item.subCategory,
+        description: item.description,
+        supplierName: bill.supplierName,
+      })
       const row = worksheet.getRow(rowIndex)
       row.height = 24
       row.values = [
@@ -104,9 +119,12 @@ export async function buildMonthlyExpensesExcelBuffer(
         round2(item.vatAmount),
         round2(item.amountInclVat),
         bill.supplierName,
+        classified.group,
+        classified.category,
+        classified.subCategory,
       ]
 
-      for (let c = 1; c <= 11; c++) {
+      for (let c = 1; c <= 14; c++) {
         const cell = row.getCell(c)
         if (sampleRowStyles[c]) {
           cell.style = cloneStyle(sampleRowStyles[c])
@@ -114,7 +132,7 @@ export async function buildMonthlyExpensesExcelBuffer(
         cell.alignment = {
           ...(cell.alignment ?? {}),
           vertical: 'middle',
-          wrapText: c === 3 || c === 11,
+          wrapText: c === 3 || c === 11 || c === 14,
         }
         if (c === 5 || c === 6 || c === 7 || c === 9 || c === 10) {
           cell.numFmt = '#,##0.00'
@@ -140,7 +158,7 @@ export async function buildMonthlyExpensesExcelBuffer(
     totalRow.getCell(9).value = round2(sumVat)
     totalRow.getCell(10).value = round2(sumIncl)
 
-    for (let c = 1; c <= 11; c++) {
+    for (let c = 1; c <= 14; c++) {
       const cell = totalRow.getCell(c)
       const base = sampleRowStyles[c] ? cloneStyle(sampleRowStyles[c]) : {}
       cell.style = {

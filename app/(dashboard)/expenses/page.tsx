@@ -5,6 +5,7 @@ import { format } from 'date-fns'
 import type { ExpenseBillListRow } from '@/lib/expenses/types'
 import { ReceiptUploadQueue } from '@/components/expenses/ReceiptUploadQueue'
 import { BillDetailModal } from '@/components/expenses/BillDetailModal'
+import { ExpenseCategoryView } from '@/components/expenses/ExpenseCategoryView'
 
 interface ExpensesResponse {
   monthKey: string
@@ -69,6 +70,7 @@ export default function ExpensesPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedBillId, setSelectedBillId] = useState<number | null>(null)
+  const [viewMode, setViewMode] = useState<'receipts' | 'categories'>('receipts')
 
   const fetchExpenses = useCallback(async (targetMonth: string) => {
     setLoading(true)
@@ -204,120 +206,152 @@ export default function ExpensesPage() {
         </div>
       )}
 
-      {/* Monthly portal view (per receipt) */}
-      <div className="bg-white rounded-lg shadow border border-nutrafi-primary/40 overflow-hidden">
-        <div className="px-4 py-3 border-b border-nutrafi-primary/40 flex flex-wrap items-center justify-between gap-2 bg-white">
+      {/* Monthly portal view */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="px-4 py-3.5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-white">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold text-black">
-              {formatMonthLabel(monthKey)} Receipts ({data?.bills.length ?? 0})
+            <h2 className="text-sm font-semibold text-gray-900">
+              {formatMonthLabel(monthKey)}{' '}
+              {viewMode === 'receipts' ? `Receipts (${data?.bills.length ?? 0})` : 'Categories'}
             </h2>
             {loading && <span className="text-xs text-gray-500">Loading…</span>}
           </div>
-          <span className="text-xs text-gray-500">
-            Item-by-item breakdown is included in the Excel download.
-          </span>
+          <div className="inline-flex rounded-full bg-gray-100 p-0.5 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setViewMode('receipts')}
+              className={`px-3.5 py-1.5 rounded-full transition-colors ${
+                viewMode === 'receipts'
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Receipts ({data?.bills.length ?? 0})
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('categories')}
+              className={`px-3.5 py-1.5 rounded-full transition-colors ${
+                viewMode === 'categories'
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Categories
+            </button>
+          </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="bg-nutrafi-primary text-left text-white">
-              <tr>
-                <th className="px-4 py-2.5 font-semibold">Date</th>
-                <th className="px-4 py-2.5 font-semibold">Supplier</th>
-                <th className="px-4 py-2.5 font-semibold">Invoice No</th>
-                <th className="px-4 py-2.5 font-semibold text-right">Items</th>
-                <th className="px-4 py-2.5 font-semibold text-right">Net</th>
-                <th className="px-4 py-2.5 font-semibold text-right">VAT</th>
-                <th className="px-4 py-2.5 font-semibold text-right">Total (AED)</th>
-                <th className="px-4 py-2.5 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {!data || data.bills.length === 0 ? (
+        {viewMode === 'categories' ? (
+          <ExpenseCategoryView
+            key={monthKey}
+            bills={data?.bills ?? []}
+            loading={loading}
+            monthLabel={formatMonthLabel(monthKey)}
+            onOpenBill={setSelectedBillId}
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-sm">
+              <thead className="bg-nutrafi-primary text-left text-white">
                 <tr>
-                  <td colSpan={8} className="px-4 py-10 text-center text-gray-500">
-                    {loading
-                      ? 'Loading…'
-                      : `No receipts saved for ${formatMonthLabel(monthKey)} yet.`}
-                  </td>
+                  <th className="px-4 py-2.5 font-semibold">Date</th>
+                  <th className="px-4 py-2.5 font-semibold">Supplier</th>
+                  <th className="px-4 py-2.5 font-semibold">Invoice No</th>
+                  <th className="px-4 py-2.5 font-semibold text-right">Items</th>
+                  <th className="px-4 py-2.5 font-semibold text-right">Net</th>
+                  <th className="px-4 py-2.5 font-semibold text-right">VAT</th>
+                  <th className="px-4 py-2.5 font-semibold text-right">Total (AED)</th>
+                  <th className="px-4 py-2.5 font-semibold text-right">Actions</th>
                 </tr>
-              ) : (
-                <>
-                  {data.bills.map((bill) => {
-                    const isDuplicate = duplicateBillIds.has(bill.id)
-                    return (
-                      <tr
-                        key={bill.id}
-                        className={`border-t border-gray-100 ${
-                          isDuplicate
-                            ? 'bg-amber-50/60 hover:bg-amber-50'
-                            : 'hover:bg-[#f0f4e8]/50'
-                        }`}
-                      >
-                        <td className="px-4 py-2.5 whitespace-nowrap">
-                          {format(new Date(`${bill.billDate}T12:00:00`), 'dd/MM/yyyy')}
-                        </td>
-                        <td className="px-4 py-2.5 font-medium text-gray-900">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span>{bill.supplierName}</span>
-                            {isDuplicate && (
-                              <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 text-[11px] font-medium">
-                                Duplicate
+              </thead>
+              <tbody>
+                {!data || data.bills.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-10 text-center text-gray-500">
+                      {loading
+                        ? 'Loading…'
+                        : `No receipts saved for ${formatMonthLabel(monthKey)} yet.`}
+                    </td>
+                  </tr>
+                ) : (
+                  <>
+                    {data.bills.map((bill) => {
+                      const isDuplicate = duplicateBillIds.has(bill.id)
+                      return (
+                        <tr
+                          key={bill.id}
+                          className={`border-t border-gray-100 ${
+                            isDuplicate
+                              ? 'bg-amber-50/60 hover:bg-amber-50'
+                              : 'hover:bg-[#f0f4e8]/50'
+                          }`}
+                        >
+                          <td className="px-4 py-2.5 whitespace-nowrap">
+                            {format(new Date(`${bill.billDate}T12:00:00`), 'dd/MM/yyyy')}
+                          </td>
+                          <td className="px-4 py-2.5 font-medium text-gray-900">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span>{bill.supplierName}</span>
+                              {isDuplicate && (
+                                <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 text-[11px] font-medium">
+                                  Duplicate
+                                </span>
+                              )}
+                            </div>
+                            {bill.supplierTrn && (
+                              <span className="block text-[11px] font-normal text-gray-500">
+                                TRN: {bill.supplierTrn}
                               </span>
                             )}
-                          </div>
-                          {bill.supplierTrn && (
-                            <span className="block text-[11px] font-normal text-gray-500">
-                              TRN: {bill.supplierTrn}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-2.5 text-gray-600">{bill.invoiceNo || '—'}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">{bill.items.length}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">
-                          {bill.netTotal.toFixed(2)}
-                        </td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">
-                          {bill.vatTotal.toFixed(2)}
-                        </td>
-                        <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-gray-900">
-                          {bill.grandTotal.toFixed(2)}
-                        </td>
-                        <td className="px-4 py-2.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedBillId(bill.id)}
-                            className="px-2.5 py-1 text-xs font-medium rounded border border-nutrafi-primary text-nutrafi-dark hover:bg-[#f0f4e8]"
-                          >
-                            View receipt & edit
-                          </button>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                  <tr className="border-t-2 border-nutrafi-primary/40 bg-[#f0f4e8] font-semibold">
-                    <td colSpan={3} className="px-4 py-2.5 text-right text-gray-900">
-                      TOTAL
-                    </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-gray-900">
-                      {data.summary.itemsCount}
-                    </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-gray-900">
-                      {data.summary.netTotal.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-gray-900">
-                      {data.summary.vatTotal.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-nutrafi-dark">
-                      {data.summary.grandTotal.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-2.5"></td>
-                  </tr>
-                </>
-              )}
-            </tbody>
-          </table>
-        </div>
+                          </td>
+                          <td className="px-4 py-2.5 text-gray-600">{bill.invoiceNo || '—'}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{bill.items.length}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">
+                            {bill.netTotal.toFixed(2)}
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">
+                            {bill.vatTotal.toFixed(2)}
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-gray-900">
+                            {bill.grandTotal.toFixed(2)}
+                          </td>
+                          <td className="px-4 py-2.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedBillId(bill.id)}
+                              className="px-2.5 py-1 text-xs font-medium rounded border border-nutrafi-primary text-nutrafi-dark hover:bg-[#f0f4e8]"
+                            >
+                              View receipt & edit
+                            </button>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                    <tr className="border-t-2 border-nutrafi-primary/40 bg-[#f0f4e8] font-semibold">
+                      <td colSpan={3} className="px-4 py-2.5 text-right text-gray-900">
+                        TOTAL
+                      </td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-gray-900">
+                        {data.summary.itemsCount}
+                      </td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-gray-900">
+                        {data.summary.netTotal.toFixed(2)}
+                      </td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-gray-900">
+                        {data.summary.vatTotal.toFixed(2)}
+                      </td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-nutrafi-dark">
+                        {data.summary.grandTotal.toFixed(2)}
+                      </td>
+                      <td className="px-4 py-2.5"></td>
+                    </tr>
+                  </>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       <BillDetailModal
@@ -342,11 +376,15 @@ function SummaryCard({
   accent?: boolean
 }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white shadow-sm p-4">
+    <div
+      className={`rounded-xl border bg-white shadow-sm p-4 ${
+        accent ? 'border-nutrafi-primary/40 bg-[#f7faf2]' : 'border-gray-200'
+      }`}
+    >
       <p className="text-xs font-medium text-gray-500 mb-1">{label}</p>
       <p
         className={`text-xl lg:text-2xl font-bold tabular-nums ${
-          accent ? 'text-nutrafi-primary' : 'text-gray-900'
+          accent ? 'text-nutrafi-dark' : 'text-gray-900'
         }`}
       >
         {value}

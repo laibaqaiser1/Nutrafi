@@ -554,6 +554,14 @@ model ExpenseBillItem {
   vatPercent    Float       @default(5)
   vatAmount     Float       @default(0)
   amountInclVat Float       @default(0)
+  /// COGS | OPEX | CAPEX
+  group         String?
+  /// Inventory | Packing | OPEX | Mess | Kitchen Supplies
+  category      String?
+  /// Clickable item bucket, e.g. Atta, Rice, Potato, OPEX, Mess, Kitchen Supplies
+  subCategory   String?
 
   @@index([billId])
+  @@index([group])
+  @@index([subCategory])
 }

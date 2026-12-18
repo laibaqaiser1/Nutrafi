@@ -4,6 +4,7 @@ import { sessionHasPermission } from '@/lib/permissions'
 import { PK } from '@/lib/permission-keys'
 import { parseIdParam } from '@/lib/parse-id'
 import { prisma } from '@/lib/prisma'
+import { resolveExpenseCategory } from '@/lib/expenses/categories'
 import {
   monthKeyFromDateStr,
   normalizeBillDate,
@@ -24,6 +25,9 @@ const itemSchema = z.object({
   vatPercent: z.number().or(z.string()).optional(),
   vatAmount: z.number().or(z.string()).optional(),
   amountInclVat: z.number().or(z.string()).optional(),
+  group: z.string().nullable().optional(),
+  category: z.string().nullable().optional(),
+  subCategory: z.string().nullable().optional(),
 })
 
 const updateBillSchema = z.object({
@@ -77,7 +81,16 @@ export async function GET(
       hasImage: Boolean(bill.imageData),
       notes: bill.notes,
       createdAt: bill.createdAt.toISOString(),
-      items: bill.items,
+      items: bill.items.map((it) => {
+        const classified = resolveExpenseCategory({
+          group: it.group,
+          category: it.category,
+          subCategory: it.subCategory,
+          description: it.description,
+          supplierName: bill.supplierName,
+        })
+        return { ...it, ...classified }
+      }),
     })
   } catch (error) {
     console.error('Error fetching expense bill:', error)
@@ -107,7 +120,10 @@ export async function PATCH(
     const billDateStr = normalizeBillDate(parsed.billDate)
     const monthKey = monthKeyFromDateStr(billDateStr)
     const normalizedItems = parsed.items.map((it) =>
-      normalizeExpenseItem(it as Partial<ExpenseBillItemInput>)
+      normalizeExpenseItem({
+        ...(it as Partial<ExpenseBillItemInput>),
+        supplierName: parsed.supplierName,
+      })
     )
     const totals = recalculateBillTotals(normalizedItems)
 
@@ -137,6 +153,9 @@ export async function PATCH(
               vatPercent: it.vatPercent,
               vatAmount: it.vatAmount,
               amountInclVat: it.amountInclVat,
+              group: it.group,
+              category: it.category,
+              subCategory: it.subCategory,
             })),
           },
         },
