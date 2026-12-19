@@ -74,7 +74,9 @@ export async function extractReceiptFromImage(params: {
     return { ok: false, error: 'OPENAI_API_KEY is not configured on the server.' }
   }
 
-  const model = process.env.OPENAI_RECEIPT_MODEL?.trim() || 'gpt-4o'
+  // gpt-4o-mini is vision-capable and much cheaper than gpt-4o for receipt scans.
+  // Override with OPENAI_RECEIPT_MODEL=gpt-4o if a bill needs the stronger model.
+  const model = process.env.OPENAI_RECEIPT_MODEL?.trim() || 'gpt-4o-mini'
   const maxAttempts = 3
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
