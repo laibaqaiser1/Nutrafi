@@ -55,6 +55,10 @@ export function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100
 }
 
+function isProvided(value: unknown): boolean {
+  return value !== undefined && value !== null && value !== ''
+}
+
 export function toNumber(v: unknown, fallback = 0): number {
   if (typeof v === 'number' && Number.isFinite(v)) return v
   if (typeof v === 'string') {
@@ -67,48 +71,42 @@ export function toNumber(v: unknown, fallback = 0): number {
 }
 
 /**
- * Reconcile a single line item's math so netAmount + vatAmount === amountInclVat.
+ * Keep printed receipt amounts. Fill a field only when the receipt did not provide it.
  */
 export function normalizeExpenseItem(
-  raw: Partial<ExpenseBillItemInput> & { supplierName?: string | null }
+  raw: Partial<Record<keyof ExpenseBillItemInput, unknown>> & { supplierName?: string | null }
 ): ExpenseBillItemInput {
   const description = String(raw.description ?? '').trim() || 'Item'
   const unit = raw.unit != null && String(raw.unit).trim() !== '' ? String(raw.unit).trim() : null
   const qty = toNumber(raw.qty, 1) || 1
   let unitPrice = toNumber(raw.unitPrice, 0)
   let netAmount = toNumber(raw.netAmount, 0)
-  let vatPercent = raw.vatPercent !== undefined && raw.vatPercent !== null ? toNumber(raw.vatPercent, 5) : 5
+  const vatPercentProvided = isProvided(raw.vatPercent)
+  let vatPercent = vatPercentProvided ? toNumber(raw.vatPercent, 0) : 0
+  const vatAmountProvided = isProvided(raw.vatAmount)
   let vatAmount = toNumber(raw.vatAmount, 0)
   let amountInclVat = toNumber(raw.amountInclVat, 0)
+  const netProvided = isProvided(raw.netAmount)
+  const inclProvided = isProvided(raw.amountInclVat)
 
-  // If netAmount is missing but qty & unitPrice exist
-  if (netAmount <= 0 && unitPrice > 0 && qty > 0) {
+  // Keep printed receipt amounts. Never invent 5% VAT.
+  if (!netProvided && netAmount <= 0 && unitPrice > 0 && qty > 0) {
     netAmount = round2(qty * unitPrice)
   }
 
-  // If only amountInclVat is present (e.g. VAT-inclusive receipt), derive net & VAT
-  if (netAmount <= 0 && amountInclVat > 0) {
-    if (vatAmount > 0) {
-      netAmount = round2(amountInclVat - vatAmount)
-    } else if (vatPercent > 0) {
-      netAmount = round2(amountInclVat / (1 + vatPercent / 100))
+  if (!vatAmountProvided) {
+    if (netProvided && inclProvided && amountInclVat >= netAmount) {
       vatAmount = round2(amountInclVat - netAmount)
     } else {
-      netAmount = round2(amountInclVat)
+      vatAmount = 0
     }
   }
 
-  // If vatAmount is missing but netAmount & vatPercent exist
-  if (vatAmount <= 0 && netAmount > 0 && vatPercent > 0) {
-    if (amountInclVat > netAmount) {
-      vatAmount = round2(amountInclVat - netAmount)
-    } else {
-      vatAmount = round2((netAmount * vatPercent) / 100)
-    }
+  if (!netProvided && netAmount <= 0 && amountInclVat > 0) {
+    netAmount = vatAmount > 0 ? round2(amountInclVat - vatAmount) : round2(amountInclVat)
   }
 
-  // If amountInclVat is missing, sum net + vat
-  if (amountInclVat <= 0 && netAmount > 0) {
+  if (!inclProvided && amountInclVat <= 0 && netAmount > 0) {
     amountInclVat = round2(netAmount + vatAmount)
   }
 
@@ -117,9 +115,13 @@ export function normalizeExpenseItem(
     unitPrice = round2(netAmount / qty)
   }
 
-  // Infer vatPercent if vatAmount is 0 and net === total
-  if (vatAmount === 0 && netAmount > 0 && Math.abs(amountInclVat - netAmount) < 0.02) {
-    vatPercent = 0
+  // Infer vatPercent only when the receipt did not print a VAT rate
+  if (!vatPercentProvided) {
+    if (vatAmount === 0) {
+      vatPercent = 0
+    } else if (netAmount > 0) {
+      vatPercent = round2((vatAmount / netAmount) * 100)
+    }
   }
 
   const classified = resolveExpenseCategory({

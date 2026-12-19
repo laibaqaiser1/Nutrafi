@@ -51,11 +51,14 @@ ${categoryCatalogPrompt()}
 Critical rules:
 1. Extract EVERY line item on the receipt into "items". If a receipt has no itemized table, create 1 item summarizing the purchase.
 2. Prefer clean English item descriptions (translate or keep English part when bilingual Arabic/English is printed).
-3. UAE VAT is typically 5%. Watch out for VAT-inclusive receipts (like supermarkets/ADNOC fuel):
-   - If the receipt shows prices INCLUDING 5% VAT, set "amountInclVat" to the printed line total, compute "netAmount" = round(amountInclVat / 1.05, 2), "vatAmount" = round(amountInclVat - netAmount, 2), "vatPercent" = 5, and "unitPrice" = round(netAmount / qty, 2).
-   - If the receipt shows prices EXCLUDING VAT, "netAmount" = qty * unitPrice, "vatAmount" = line VAT, "amountInclVat" = netAmount + vatAmount.
-   - If VAT is 0% or no VAT is charged, set vatPercent = 0, vatAmount = 0, amountInclVat = netAmount.
-4. Read handwritten numbers carefully (e.g. "12.6" means 12.60, ".90" means 0.90). Cross-check item sums against the printed Subtotal / VAT / Grand Total at the bottom.
+3. COPY the printed numbers from the receipt. Do NOT calculate prices, VAT, or totals.
+   - "amountInclVat" must be the printed line total.
+   - "netAmount" must be the printed line net / amount before VAT when that column exists.
+   - "vatAmount" must be the printed line VAT amount. If the receipt has no line VAT amount, use 0.
+   - "vatPercent" must be the printed VAT % on that line or invoice. If no VAT % is printed, use 0.
+   - "netTotal", "vatTotal", and "grandTotal" must be the printed invoice Subtotal / VAT / Grand Total.
+   - Never compute VAT as 5% of net, never split a VAT-inclusive total with / 1.05, and never replace a printed VAT or Grand Total with a newly calculated sum.
+4. Read handwritten numbers carefully (e.g. "12.6" means 12.60, ".90" means 0.90). The invoice VAT and Grand Total in the JSON must match the VAT and Grand Total printed on the receipt.
 5. Date format on UAE bills is usually DD/MM/YYYY or DD-MM-YY (e.g. 18/11/2026 -> "2026-11-18", 17-11-26 -> "2026-11-17"). Always output ISO "YYYY-MM-DD". If year is cut off, infer 2026.
 6. "supplierName" must be the vendor/seller name at the top of the receipt (NOT the buyer "Nutrafi Kitchen").
 7. All numeric fields must be JSON numbers (not strings).
@@ -112,7 +115,7 @@ function buildBillFromParsed(parsed: Record<string, unknown>): ExpenseBillInput 
         qty: 1,
         unitPrice: net || grand,
         netAmount: net,
-        vatPercent: vat > 0 ? 5 : 0,
+        vatPercent: 0,
         vatAmount: vat,
         amountInclVat: grand,
         supplierName,
@@ -124,6 +127,8 @@ function buildBillFromParsed(parsed: Record<string, unknown>): ExpenseBillInput 
   const parsedGrand = round2(toNumber(parsed.grandTotal, 0))
   const parsedNet = round2(toNumber(parsed.netTotal, 0))
   const parsedVat = round2(toNumber(parsed.vatTotal, 0))
+  const vatTotalProvided =
+    parsed.vatTotal !== undefined && parsed.vatTotal !== null && parsed.vatTotal !== ''
 
   return {
     billDate: normalizeBillDate(parsed.billDate),
@@ -144,9 +149,10 @@ function buildBillFromParsed(parsed: Record<string, unknown>): ExpenseBillInput 
       parsed.notes != null && String(parsed.notes).trim() !== ''
         ? String(parsed.notes).trim()
         : null,
-    netTotal: computed.netTotal > 0 ? computed.netTotal : parsedNet,
-    vatTotal: computed.vatTotal > 0 ? computed.vatTotal : parsedVat,
-    grandTotal: computed.grandTotal > 0 ? computed.grandTotal : parsedGrand,
+    // Prefer the totals printed on the receipt. Line sums are only a fallback.
+    netTotal: parsedNet > 0 ? parsedNet : computed.netTotal,
+    vatTotal: vatTotalProvided ? parsedVat : computed.vatTotal,
+    grandTotal: parsedGrand > 0 ? parsedGrand : computed.grandTotal,
     items,
   }
 }

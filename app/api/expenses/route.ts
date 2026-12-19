@@ -39,6 +39,9 @@ const createBillSchema = z.object({
   notes: z.string().nullable().optional(),
   imageData: z.string().nullable().optional(),
   imageFileName: z.string().nullable().optional(),
+  netTotal: z.number().or(z.string()).optional(),
+  vatTotal: z.number().or(z.string()).optional(),
+  grandTotal: z.number().or(z.string()).optional(),
   items: z.array(itemSchema).min(1),
 })
 
@@ -55,12 +58,15 @@ export async function GET(request: NextRequest) {
       monthParam && /^\d{4}-\d{2}$/.test(monthParam)
         ? monthParam
         : new Date().toISOString().slice(0, 7)
+    const loadAll = searchParams.get('all') === '1'
 
     const [bills, monthGroups] = await withRetry(() =>
       Promise.all([
         prisma.expenseBill.findMany({
-          where: { monthKey },
-          orderBy: [{ billDate: 'asc' }, { id: 'asc' }],
+          where: loadAll ? undefined : { monthKey },
+          orderBy: loadAll
+            ? [{ billDate: 'desc' }, { id: 'desc' }]
+            : [{ billDate: 'asc' }, { id: 'asc' }],
           select: {
             id: true,
             billDate: true,
@@ -182,6 +188,7 @@ export async function GET(request: NextRequest) {
       summary,
       bills: rows,
       availableMonths,
+      all: loadAll,
     })
   } catch (error) {
     console.error('Error listing expense bills:', error)
@@ -207,7 +214,18 @@ export async function POST(request: NextRequest) {
         supplierName: parsed.supplierName,
       })
     )
-    const totals = recalculateBillTotals(normalizedItems)
+    const lineTotals = recalculateBillTotals(normalizedItems)
+    const totals = {
+      netTotal:
+        parsed.netTotal != null && Number(parsed.netTotal) > 0
+          ? round2(Number(parsed.netTotal))
+          : lineTotals.netTotal,
+      vatTotal: parsed.vatTotal != null ? round2(Number(parsed.vatTotal)) : lineTotals.vatTotal,
+      grandTotal:
+        parsed.grandTotal != null && Number(parsed.grandTotal) > 0
+          ? round2(Number(parsed.grandTotal))
+          : lineTotals.grandTotal,
+    }
 
     const userId =
       session.user?.id != null && !Number.isNaN(Number(session.user.id))

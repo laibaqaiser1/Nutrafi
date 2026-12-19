@@ -10,6 +10,7 @@ import {
   normalizeBillDate,
   normalizeExpenseItem,
   recalculateBillTotals,
+  round2,
   type ExpenseBillItemInput,
 } from '@/lib/expenses/types'
 import { z } from 'zod'
@@ -37,6 +38,9 @@ const updateBillSchema = z.object({
   invoiceNo: z.string().nullable().optional(),
   paymentMethod: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
+  netTotal: z.number().or(z.string()).optional(),
+  vatTotal: z.number().or(z.string()).optional(),
+  grandTotal: z.number().or(z.string()).optional(),
   items: z.array(itemSchema).min(1),
 })
 
@@ -125,7 +129,18 @@ export async function PATCH(
         supplierName: parsed.supplierName,
       })
     )
-    const totals = recalculateBillTotals(normalizedItems)
+    const lineTotals = recalculateBillTotals(normalizedItems)
+    const totals = {
+      netTotal:
+        parsed.netTotal != null && Number(parsed.netTotal) > 0
+          ? round2(Number(parsed.netTotal))
+          : lineTotals.netTotal,
+      vatTotal: parsed.vatTotal != null ? round2(Number(parsed.vatTotal)) : lineTotals.vatTotal,
+      grandTotal:
+        parsed.grandTotal != null && Number(parsed.grandTotal) > 0
+          ? round2(Number(parsed.grandTotal))
+          : lineTotals.grandTotal,
+    }
 
     const updated = await prisma.$transaction(async (tx) => {
       await tx.expenseBillItem.deleteMany({ where: { billId: id } })

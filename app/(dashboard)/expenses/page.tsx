@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import type { ExpenseBillListRow } from '@/lib/expenses/types'
+import { billMatchesSearch } from '@/lib/expenses/search'
 import { ReceiptUploadQueue } from '@/components/expenses/ReceiptUploadQueue'
 import { BillDetailModal } from '@/components/expenses/BillDetailModal'
 import { ExpenseCategoryView } from '@/components/expenses/ExpenseCategoryView'
@@ -71,6 +72,12 @@ export default function ExpensesPage() {
   const [error, setError] = useState<string | null>(null)
   const [selectedBillId, setSelectedBillId] = useState<number | null>(null)
   const [viewMode, setViewMode] = useState<'receipts' | 'categories'>('receipts')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [allBills, setAllBills] = useState<ExpenseBillListRow[] | null>(null)
+  const [searchLoading, setSearchLoading] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
+  const PAGE_SIZE_OPTIONS = [10, 20, 50] as const
 
   const fetchExpenses = useCallback(async (targetMonth: string) => {
     setLoading(true)
@@ -94,6 +101,30 @@ export default function ExpensesPage() {
     void fetchExpenses(monthKey)
   }, [monthKey, fetchExpenses])
 
+  const fetchAllBills = useCallback(async () => {
+    setSearchLoading(true)
+    try {
+      const res = await fetch('/api/expenses?all=1')
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        throw new Error(body.error || 'Failed to search receipts')
+      }
+      const json = (await res.json()) as ExpensesResponse
+      setAllBills(json.bills)
+    } catch (e) {
+      setAllBills([])
+      setError(e instanceof Error ? e.message : 'Failed to search receipts')
+    } finally {
+      setSearchLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!searchQuery.trim()) return
+    if (allBills) return
+    void fetchAllBills()
+  }, [searchQuery, allBills, fetchAllBills])
+
   const handleSavedBills = useCallback(
     (savedMonths: string[]) => {
       // If saved bills belong to a different month and current month has 0 bills, jump to that month
@@ -103,6 +134,7 @@ export default function ExpensesPage() {
       } else {
         void fetchExpenses(monthKey)
       }
+      setAllBills(null)
     },
     [monthKey, data?.bills.length, fetchExpenses]
   )
@@ -111,9 +143,40 @@ export default function ExpensesPage() {
     window.open(`/api/expenses/export?month=${encodeURIComponent(monthKey)}`, '_blank')
   }
 
+  const isSearching = searchQuery.trim().length > 0
+  const listedBills = useMemo(() => {
+    if (!isSearching) return data?.bills ?? []
+    return (allBills ?? []).filter((bill) => billMatchesSearch(bill, searchQuery))
+  }, [isSearching, data?.bills, allBills, searchQuery])
+
+  const totalPages = Math.max(1, Math.ceil(listedBills.length / pageSize))
+  const pagedBills = useMemo(() => {
+    const start = (currentPage - 1) * pageSize
+    return listedBills.slice(start, start + pageSize)
+  }, [listedBills, currentPage, pageSize])
+
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [monthKey, searchQuery, pageSize])
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages)
+  }, [currentPage, totalPages])
+
+  const listedSummary = useMemo(() => {
+    const bills = listedBills
+    return {
+      billsCount: bills.length,
+      itemsCount: bills.reduce((sum, bill) => sum + bill.items.length, 0),
+      netTotal: bills.reduce((sum, bill) => sum + bill.netTotal, 0),
+      vatTotal: bills.reduce((sum, bill) => sum + bill.vatTotal, 0),
+      grandTotal: bills.reduce((sum, bill) => sum + bill.grandTotal, 0),
+    }
+  }, [listedBills])
+
   const duplicateBillIds = useMemo(
-    () => getDuplicateBillIds(data?.bills ?? []),
-    [data?.bills]
+    () => getDuplicateBillIds(isSearching ? allBills ?? [] : data?.bills ?? []),
+    [isSearching, allBills, data?.bills]
   )
 
   return (
@@ -211,11 +274,26 @@ export default function ExpensesPage() {
         <div className="px-4 py-3.5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-white">
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold text-gray-900">
-              {formatMonthLabel(monthKey)}{' '}
-              {viewMode === 'receipts' ? `Receipts (${data?.bills.length ?? 0})` : 'Categories'}
+              {viewMode === 'receipts' && isSearching
+                ? `Search results (${listedBills.length})`
+                : `${formatMonthLabel(monthKey)} ${
+                    viewMode === 'receipts' ? `Receipts (${data?.bills.length ?? 0})` : 'Categories'
+                  }`}
             </h2>
-            {loading && <span className="text-xs text-gray-500">Loading…</span>}
+            {(loading || (isSearching && searchLoading)) && (
+              <span className="text-xs text-gray-500">Loading…</span>
+            )}
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {viewMode === 'receipts' && (
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search store, invoice no, TRN…"
+                className="h-9 w-56 sm:w-72 px-3 border border-gray-300 rounded-lg bg-white text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-nutrafi-primary"
+              />
+            )}
           <div className="inline-flex rounded-full bg-gray-100 p-0.5 text-xs font-medium">
             <button
               type="button"
@@ -239,6 +317,7 @@ export default function ExpensesPage() {
             >
               Categories
             </button>
+          </div>
           </div>
         </div>
 
@@ -266,17 +345,19 @@ export default function ExpensesPage() {
                 </tr>
               </thead>
               <tbody>
-                {!data || data.bills.length === 0 ? (
+                {listedBills.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="px-4 py-10 text-center text-gray-500">
-                      {loading
+                      {loading || (isSearching && searchLoading)
                         ? 'Loading…'
-                        : `No receipts saved for ${formatMonthLabel(monthKey)} yet.`}
+                        : isSearching
+                          ? `No receipts match “${searchQuery.trim()}”.`
+                          : `No receipts saved for ${formatMonthLabel(monthKey)} yet.`}
                     </td>
                   </tr>
                 ) : (
                   <>
-                    {data.bills.map((bill) => {
+                    {pagedBills.map((bill) => {
                       const isDuplicate = duplicateBillIds.has(bill.id)
                       return (
                         <tr
@@ -333,16 +414,16 @@ export default function ExpensesPage() {
                         TOTAL
                       </td>
                       <td className="px-4 py-2.5 text-right tabular-nums text-gray-900">
-                        {data.summary.itemsCount}
+                        {listedSummary.itemsCount}
                       </td>
                       <td className="px-4 py-2.5 text-right tabular-nums text-gray-900">
-                        {data.summary.netTotal.toFixed(2)}
+                        {listedSummary.netTotal.toFixed(2)}
                       </td>
                       <td className="px-4 py-2.5 text-right tabular-nums text-gray-900">
-                        {data.summary.vatTotal.toFixed(2)}
+                        {listedSummary.vatTotal.toFixed(2)}
                       </td>
                       <td className="px-4 py-2.5 text-right tabular-nums text-nutrafi-dark">
-                        {data.summary.grandTotal.toFixed(2)}
+                        {listedSummary.grandTotal.toFixed(2)}
                       </td>
                       <td className="px-4 py-2.5"></td>
                     </tr>
@@ -350,6 +431,80 @@ export default function ExpensesPage() {
                 )}
               </tbody>
             </table>
+            {listedBills.length > 0 && (
+              <div className="bg-white px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-gray-200 text-sm">
+                <div className="flex flex-wrap items-center gap-4">
+                  <p className="text-xs text-gray-700">
+                    Showing{' '}
+                    <span className="font-medium">{(currentPage - 1) * pageSize + 1}</span> to{' '}
+                    <span className="font-medium">
+                      {Math.min(currentPage * pageSize, listedBills.length)}
+                    </span>{' '}
+                    of <span className="font-medium">{listedBills.length}</span> receipts
+                  </p>
+                  <div className="flex items-center gap-2 text-xs">
+                    <label htmlFor="expenses-page-size" className="text-gray-600 whitespace-nowrap">
+                      Rows per page
+                    </label>
+                    <select
+                      id="expenses-page-size"
+                      value={String(pageSize)}
+                      onChange={(e) => {
+                        const n = parseInt(e.target.value, 10)
+                        if (!Number.isNaN(n) && n > 0) setPageSize(n)
+                      }}
+                      className="px-2 py-1 border border-gray-300 rounded text-gray-900 focus:ring-2 focus:ring-nutrafi-primary focus:border-transparent"
+                    >
+                      {PAGE_SIZE_OPTIONS.map((n) => (
+                        <option key={n} value={String(n)}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <nav className="relative z-0 inline-flex rounded shadow-sm -space-x-px" aria-label="Pagination">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                    disabled={currentPage === 1}
+                    className="relative inline-flex items-center px-2 py-1.5 rounded-l border border-gray-300 bg-white text-xs font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Previous
+                  </button>
+                  {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+                    let pageNum = i + 1
+                    if (totalPages > 7) {
+                      if (currentPage <= 4) pageNum = i + 1
+                      else if (currentPage >= totalPages - 3) pageNum = totalPages - 6 + i
+                      else pageNum = currentPage - 3 + i
+                    }
+                    return (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        onClick={() => setCurrentPage(pageNum)}
+                        className={`relative inline-flex items-center px-2 py-1.5 border text-xs font-medium ${
+                          currentPage === pageNum
+                            ? 'z-10 bg-nutrafi-primary border-nutrafi-primary text-white'
+                            : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    )
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                    disabled={currentPage === totalPages}
+                    className="relative inline-flex items-center px-2 py-1.5 rounded-r border border-gray-300 bg-white text-xs font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Next
+                  </button>
+                </nav>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -357,8 +512,14 @@ export default function ExpensesPage() {
       <BillDetailModal
         billId={selectedBillId}
         onClose={() => setSelectedBillId(null)}
-        onUpdated={() => void fetchExpenses(monthKey)}
-        onDeleted={() => void fetchExpenses(monthKey)}
+        onUpdated={() => {
+          void fetchExpenses(monthKey)
+          setAllBills(null)
+        }}
+        onDeleted={() => {
+          void fetchExpenses(monthKey)
+          setAllBills(null)
+        }}
       />
     </div>
   )

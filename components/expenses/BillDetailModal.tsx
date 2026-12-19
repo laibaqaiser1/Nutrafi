@@ -137,7 +137,7 @@ export function BillDetailModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 lg:p-6">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-[96vw] xl:max-w-[1440px] max-h-[92vh] flex flex-col overflow-hidden">
         <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between bg-[#f0f4e8]">
           <div>
             <h2 className="text-base font-semibold text-gray-900">
@@ -165,14 +165,14 @@ export function BillDetailModal({
             </div>
           ) : draft ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-4">
+              <div className="lg:col-span-3 lg:sticky lg:top-0">
                 <div className="border border-gray-200 rounded-lg overflow-hidden bg-gray-50">
                   {bill?.imageData ? (
                     <>
                       <img
                         src={bill.imageData}
                         alt={bill.imageFileName || 'Uploaded receipt'}
-                        className="w-full max-h-[62vh] object-contain bg-gray-900/5"
+                        className="w-full max-h-[70vh] object-contain bg-gray-900/5"
                       />
                       <div className="px-3 py-2 border-t border-gray-200 bg-white flex justify-between items-center text-xs">
                         <span className="text-gray-500 truncate">{bill.imageFileName || 'Receipt photo'}</span>
@@ -193,7 +193,7 @@ export function BillDetailModal({
                 </div>
               </div>
 
-              <div className="lg:col-span-8">
+              <div className="lg:col-span-9">
                 <BillItemsEditor value={draft} onChange={setDraft} disabled={saving || deleting} />
               </div>
             </div>

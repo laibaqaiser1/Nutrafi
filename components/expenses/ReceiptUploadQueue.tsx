@@ -400,7 +400,7 @@ export function ReceiptUploadQueue({ onSavedBills }: ReceiptUploadQueueProps) {
 
               {item.expanded && item.extracted && (
                 <div className="p-3 border-t border-gray-200 grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white">
-                  <div className="lg:col-span-4">
+                  <div className="lg:col-span-3">
                     {item.previewUrl && (
                       <img
                         src={item.previewUrl}
@@ -409,7 +409,7 @@ export function ReceiptUploadQueue({ onSavedBills }: ReceiptUploadQueueProps) {
                       />
                     )}
                   </div>
-                  <div className="lg:col-span-8">
+                  <div className="lg:col-span-9">
                     <BillItemsEditor
                       value={item.extracted}
                       onChange={(next) => updateItem(item.localId, { extracted: next })}
