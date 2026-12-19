@@ -65,52 +65,141 @@ async function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms))
 }
 
-export async function extractReceiptFromImage(params: {
+const DEFAULT_RECEIPT_MODEL = 'gpt-6-luna'
+const DEFAULT_RECEIPT_FALLBACK_MODEL = 'gpt-6.1-terra'
+
+function isGpt6Model(model: string): boolean {
+  return model.startsWith('gpt-6')
+}
+
+function isBillingOrAuthError(error: string | undefined): boolean {
+  const text = (error ?? '').toLowerCase()
+  return (
+    text.includes('incorrect api key') ||
+    text.includes('invalid api key') ||
+    text.includes('insufficient_quota') ||
+    text.includes('exceeded your current quota') ||
+    text.includes('billing')
+  )
+}
+
+function isWeakExtraction(bill: ExpenseBillInput | undefined): boolean {
+  if (!bill) return true
+  if (bill.items.length === 0) return true
+  if (bill.grandTotal <= 0 && bill.netTotal <= 0) return true
+  if (bill.supplierName === 'Unknown Supplier' && !bill.invoiceNo) return true
+  return false
+}
+
+function buildBillFromParsed(parsed: Record<string, unknown>): ExpenseBillInput {
+  const supplierName = String(parsed.supplierName ?? '').trim() || 'Unknown Supplier'
+  const rawItems = Array.isArray(parsed.items) ? parsed.items : []
+  let items: ExpenseBillItemInput[] = rawItems.map((it) =>
+    normalizeExpenseItem({
+      ...(it as Partial<ExpenseBillItemInput>),
+      supplierName,
+    })
+  )
+
+  if (items.length === 0) {
+    const net = toNumber(parsed.netTotal, 0)
+    const vat = toNumber(parsed.vatTotal, 0)
+    const grand = toNumber(parsed.grandTotal, 0)
+    items = [
+      normalizeExpenseItem({
+        description: String(parsed.supplierName ?? 'Expense'),
+        unit: null,
+        qty: 1,
+        unitPrice: net || grand,
+        netAmount: net,
+        vatPercent: vat > 0 ? 5 : 0,
+        vatAmount: vat,
+        amountInclVat: grand,
+        supplierName,
+      }),
+    ]
+  }
+
+  const computed = recalculateBillTotals(items)
+  const parsedGrand = round2(toNumber(parsed.grandTotal, 0))
+  const parsedNet = round2(toNumber(parsed.netTotal, 0))
+  const parsedVat = round2(toNumber(parsed.vatTotal, 0))
+
+  return {
+    billDate: normalizeBillDate(parsed.billDate),
+    supplierName,
+    supplierTrn:
+      parsed.supplierTrn != null && String(parsed.supplierTrn).trim() !== ''
+        ? String(parsed.supplierTrn).trim()
+        : null,
+    invoiceNo:
+      parsed.invoiceNo != null && String(parsed.invoiceNo).trim() !== ''
+        ? String(parsed.invoiceNo).trim()
+        : null,
+    paymentMethod:
+      parsed.paymentMethod != null && String(parsed.paymentMethod).trim() !== ''
+        ? String(parsed.paymentMethod).trim()
+        : null,
+    notes:
+      parsed.notes != null && String(parsed.notes).trim() !== ''
+        ? String(parsed.notes).trim()
+        : null,
+    netTotal: computed.netTotal > 0 ? computed.netTotal : parsedNet,
+    vatTotal: computed.vatTotal > 0 ? computed.vatTotal : parsedVat,
+    grandTotal: computed.grandTotal > 0 ? computed.grandTotal : parsedGrand,
+    items,
+  }
+}
+
+async function extractWithModel(params: {
+  apiKey: string
+  model: string
   imageDataUrl: string
   fileName?: string
 }): Promise<ExtractReceiptResult> {
-  const apiKey = process.env.OPENAI_API_KEY?.trim()
-  if (!apiKey) {
-    return { ok: false, error: 'OPENAI_API_KEY is not configured on the server.' }
-  }
-
-  // gpt-4o-mini is vision-capable and much cheaper than gpt-4o for receipt scans.
-  // Override with OPENAI_RECEIPT_MODEL=gpt-4o if a bill needs the stronger model.
-  const model = process.env.OPENAI_RECEIPT_MODEL?.trim() || 'gpt-4o-mini'
   const maxAttempts = 3
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
+      const body: Record<string, unknown> = {
+        model: params.model,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          {
+            role: 'user',
+            content: [
+              {
+                type: 'text',
+                text: `Extract all invoice header fields and every line item from this receipt image${params.fileName ? ` (${params.fileName})` : ''}.`,
+              },
+              {
+                type: 'image_url',
+                image_url: {
+                  url: params.imageDataUrl,
+                  detail: 'high',
+                },
+              },
+            ],
+          },
+        ],
+      }
+
+      // GPT-6 defaults to medium reasoning, which costs extra tokens. Receipt OCR
+      // does not need that, and Chat Completions is reliable with effort none.
+      if (isGpt6Model(params.model)) {
+        body.reasoning_effort = 'none'
+      } else {
+        body.temperature = 0
+      }
+
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: `Bearer ${params.apiKey}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          model,
-          temperature: 0,
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: SYSTEM_PROMPT },
-            {
-              role: 'user',
-              content: [
-                {
-                  type: 'text',
-                  text: `Extract all invoice header fields and every line item from this receipt image${params.fileName ? ` (${params.fileName})` : ''}.`,
-                },
-                {
-                  type: 'image_url',
-                  image_url: {
-                    url: params.imageDataUrl,
-                    detail: 'high',
-                  },
-                },
-              ],
-            },
-          ],
-        }),
+        body: JSON.stringify(body),
         signal: AbortSignal.timeout(60_000),
       })
 
@@ -122,82 +211,21 @@ export async function extractReceiptFromImage(params: {
             ? (raw as { error: { message: string } }).error.message
             : `HTTP ${res.status}`
 
-        // Retry on rate limit or transient server errors
         if ((res.status === 429 || res.status >= 500) && attempt < maxAttempts) {
           await sleep(1200 * attempt)
           continue
         }
-        return { ok: false, model, error: errMsg }
+        return { ok: false, model: params.model, error: errMsg }
       }
 
       const content = (raw as { choices?: Array<{ message?: { content?: string } }> })
         .choices?.[0]?.message?.content
       if (!content) {
-        return { ok: false, model, error: 'Empty response from OpenAI Vision' }
+        return { ok: false, model: params.model, error: 'Empty response from OpenAI Vision' }
       }
 
       const parsed = JSON.parse(content) as Record<string, unknown>
-
-      const supplierName = String(parsed.supplierName ?? '').trim() || 'Unknown Supplier'
-      const rawItems = Array.isArray(parsed.items) ? parsed.items : []
-      let items: ExpenseBillItemInput[] = rawItems.map((it) =>
-        normalizeExpenseItem({
-          ...(it as Partial<ExpenseBillItemInput>),
-          supplierName,
-        })
-      )
-
-      // Fallback single item if model returned empty array but totals exist
-      if (items.length === 0) {
-        const net = toNumber(parsed.netTotal, 0)
-        const vat = toNumber(parsed.vatTotal, 0)
-        const grand = toNumber(parsed.grandTotal, 0)
-        items = [
-          normalizeExpenseItem({
-            description: String(parsed.supplierName ?? 'Expense'),
-            unit: null,
-            qty: 1,
-            unitPrice: net || grand,
-            netAmount: net,
-            vatPercent: vat > 0 ? 5 : 0,
-            vatAmount: vat,
-            amountInclVat: grand,
-            supplierName,
-          }),
-        ]
-      }
-
-      const computed = recalculateBillTotals(items)
-      const parsedGrand = round2(toNumber(parsed.grandTotal, 0))
-      const parsedNet = round2(toNumber(parsed.netTotal, 0))
-      const parsedVat = round2(toNumber(parsed.vatTotal, 0))
-
-      const bill: ExpenseBillInput = {
-        billDate: normalizeBillDate(parsed.billDate),
-        supplierName,
-        supplierTrn:
-          parsed.supplierTrn != null && String(parsed.supplierTrn).trim() !== ''
-            ? String(parsed.supplierTrn).trim()
-            : null,
-        invoiceNo:
-          parsed.invoiceNo != null && String(parsed.invoiceNo).trim() !== ''
-            ? String(parsed.invoiceNo).trim()
-            : null,
-        paymentMethod:
-          parsed.paymentMethod != null && String(parsed.paymentMethod).trim() !== ''
-            ? String(parsed.paymentMethod).trim()
-            : null,
-        notes:
-          parsed.notes != null && String(parsed.notes).trim() !== ''
-            ? String(parsed.notes).trim()
-            : null,
-        netTotal: computed.netTotal > 0 ? computed.netTotal : parsedNet,
-        vatTotal: computed.vatTotal > 0 ? computed.vatTotal : parsedVat,
-        grandTotal: computed.grandTotal > 0 ? computed.grandTotal : parsedGrand,
-        items,
-      }
-
-      return { ok: true, model, data: bill }
+      return { ok: true, model: params.model, data: buildBillFromParsed(parsed) }
     } catch (err) {
       if (attempt < maxAttempts) {
         await sleep(1000 * attempt)
@@ -205,11 +233,51 @@ export async function extractReceiptFromImage(params: {
       }
       return {
         ok: false,
-        model,
+        model: params.model,
         error: err instanceof Error ? err.message : 'Receipt extraction failed',
       }
     }
   }
 
-  return { ok: false, model, error: 'Receipt extraction failed after retries' }
+  return { ok: false, model: params.model, error: 'Receipt extraction failed after retries' }
+}
+
+export async function extractReceiptFromImage(params: {
+  imageDataUrl: string
+  fileName?: string
+}): Promise<ExtractReceiptResult> {
+  const apiKey = process.env.OPENAI_API_KEY?.trim()
+  if (!apiKey) {
+    return { ok: false, error: 'OPENAI_API_KEY is not configured on the server.' }
+  }
+
+  const primaryModel = process.env.OPENAI_RECEIPT_MODEL?.trim() || DEFAULT_RECEIPT_MODEL
+  const fallbackModel =
+    process.env.OPENAI_RECEIPT_FALLBACK_MODEL?.trim() || DEFAULT_RECEIPT_FALLBACK_MODEL
+
+  const primary = await extractWithModel({
+    apiKey,
+    model: primaryModel,
+    imageDataUrl: params.imageDataUrl,
+    fileName: params.fileName,
+  })
+
+  const shouldFallback =
+    fallbackModel &&
+    fallbackModel !== primaryModel &&
+    !isBillingOrAuthError(primary.error) &&
+    (!primary.ok || isWeakExtraction(primary.data))
+
+  if (!shouldFallback) return primary
+
+  const fallback = await extractWithModel({
+    apiKey,
+    model: fallbackModel,
+    imageDataUrl: params.imageDataUrl,
+    fileName: params.fileName,
+  })
+
+  if (fallback.ok && !isWeakExtraction(fallback.data)) return fallback
+  if (primary.ok) return primary
+  return fallback.ok ? fallback : primary
 }
