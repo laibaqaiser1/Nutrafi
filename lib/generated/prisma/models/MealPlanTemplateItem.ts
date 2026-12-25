@@ -813,20 +813,8 @@ export type MealPlanTemplateItemUncheckedUpdateManyWithoutTemplateNestedInput = 
   deleteMany?: Prisma.MealPlanTemplateItemScalarWhereInput | Prisma.MealPlanTemplateItemScalarWhereInput[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type NullableEnumDishCategoryFieldUpdateOperationsInput = {
   set?: $Enums.DishCategory | null
-}
-
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
 }
 
 export type MealPlanTemplateItemCreateWithoutDishInput = {

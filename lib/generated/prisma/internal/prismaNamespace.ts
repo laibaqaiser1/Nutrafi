@@ -394,6 +394,13 @@ export const ModelName = {
   Permission: 'Permission',
   RolePermission: 'RolePermission',
   Dish: 'Dish',
+  DesiKitchenItem: 'DesiKitchenItem',
+  DesiKitchenItemVariant: 'DesiKitchenItemVariant',
+  DesiKitchenAddon: 'DesiKitchenAddon',
+  DesiKitchenItemAddon: 'DesiKitchenItemAddon',
+  DesiKitchenSalesImport: 'DesiKitchenSalesImport',
+  DesiKitchenDailySale: 'DesiKitchenDailySale',
+  DesiKitchenProductSale: 'DesiKitchenProductSale',
   MealPlanTemplate: 'MealPlanTemplate',
   MealPlanTemplateItem: 'MealPlanTemplateItem',
   Customer: 'Customer',
@@ -425,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "permission" | "rolePermission" | "dish" | "mealPlanTemplate" | "mealPlanTemplateItem" | "customer" | "customerLocation" | "plan" | "mealPlan" | "mealPlanHistory" | "mealPlanItem" | "payment" | "whatsAppConversation" | "whatsAppMessage" | "whatsAppAgentRun" | "whatsAppAgentAction" | "whatsAppPendingAction" | "expenseBill" | "expenseBillItem"
+    modelProps: "user" | "permission" | "rolePermission" | "dish" | "desiKitchenItem" | "desiKitchenItemVariant" | "desiKitchenAddon" | "desiKitchenItemAddon" | "desiKitchenSalesImport" | "desiKitchenDailySale" | "desiKitchenProductSale" | "mealPlanTemplate" | "mealPlanTemplateItem" | "customer" | "customerLocation" | "plan" | "mealPlan" | "mealPlanHistory" | "mealPlanItem" | "payment" | "whatsAppConversation" | "whatsAppMessage" | "whatsAppAgentRun" | "whatsAppAgentAction" | "whatsAppPendingAction" | "expenseBill" | "expenseBillItem"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -722,6 +729,524 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.DishCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.DishCountAggregateOutputType> | number
+        }
+      }
+    }
+    DesiKitchenItem: {
+      payload: Prisma.$DesiKitchenItemPayload<ExtArgs>
+      fields: Prisma.DesiKitchenItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DesiKitchenItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DesiKitchenItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemPayload>
+        }
+        findFirst: {
+          args: Prisma.DesiKitchenItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DesiKitchenItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemPayload>
+        }
+        findMany: {
+          args: Prisma.DesiKitchenItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemPayload>[]
+        }
+        create: {
+          args: Prisma.DesiKitchenItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemPayload>
+        }
+        createMany: {
+          args: Prisma.DesiKitchenItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DesiKitchenItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemPayload>[]
+        }
+        delete: {
+          args: Prisma.DesiKitchenItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemPayload>
+        }
+        update: {
+          args: Prisma.DesiKitchenItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.DesiKitchenItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DesiKitchenItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DesiKitchenItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.DesiKitchenItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemPayload>
+        }
+        aggregate: {
+          args: Prisma.DesiKitchenItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDesiKitchenItem>
+        }
+        groupBy: {
+          args: Prisma.DesiKitchenItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DesiKitchenItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    DesiKitchenItemVariant: {
+      payload: Prisma.$DesiKitchenItemVariantPayload<ExtArgs>
+      fields: Prisma.DesiKitchenItemVariantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DesiKitchenItemVariantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemVariantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DesiKitchenItemVariantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemVariantPayload>
+        }
+        findFirst: {
+          args: Prisma.DesiKitchenItemVariantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemVariantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DesiKitchenItemVariantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemVariantPayload>
+        }
+        findMany: {
+          args: Prisma.DesiKitchenItemVariantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemVariantPayload>[]
+        }
+        create: {
+          args: Prisma.DesiKitchenItemVariantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemVariantPayload>
+        }
+        createMany: {
+          args: Prisma.DesiKitchenItemVariantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DesiKitchenItemVariantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemVariantPayload>[]
+        }
+        delete: {
+          args: Prisma.DesiKitchenItemVariantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemVariantPayload>
+        }
+        update: {
+          args: Prisma.DesiKitchenItemVariantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemVariantPayload>
+        }
+        deleteMany: {
+          args: Prisma.DesiKitchenItemVariantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DesiKitchenItemVariantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DesiKitchenItemVariantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemVariantPayload>[]
+        }
+        upsert: {
+          args: Prisma.DesiKitchenItemVariantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemVariantPayload>
+        }
+        aggregate: {
+          args: Prisma.DesiKitchenItemVariantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDesiKitchenItemVariant>
+        }
+        groupBy: {
+          args: Prisma.DesiKitchenItemVariantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenItemVariantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DesiKitchenItemVariantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenItemVariantCountAggregateOutputType> | number
+        }
+      }
+    }
+    DesiKitchenAddon: {
+      payload: Prisma.$DesiKitchenAddonPayload<ExtArgs>
+      fields: Prisma.DesiKitchenAddonFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DesiKitchenAddonFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenAddonPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DesiKitchenAddonFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenAddonPayload>
+        }
+        findFirst: {
+          args: Prisma.DesiKitchenAddonFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenAddonPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DesiKitchenAddonFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenAddonPayload>
+        }
+        findMany: {
+          args: Prisma.DesiKitchenAddonFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenAddonPayload>[]
+        }
+        create: {
+          args: Prisma.DesiKitchenAddonCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenAddonPayload>
+        }
+        createMany: {
+          args: Prisma.DesiKitchenAddonCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DesiKitchenAddonCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenAddonPayload>[]
+        }
+        delete: {
+          args: Prisma.DesiKitchenAddonDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenAddonPayload>
+        }
+        update: {
+          args: Prisma.DesiKitchenAddonUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenAddonPayload>
+        }
+        deleteMany: {
+          args: Prisma.DesiKitchenAddonDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DesiKitchenAddonUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DesiKitchenAddonUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenAddonPayload>[]
+        }
+        upsert: {
+          args: Prisma.DesiKitchenAddonUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenAddonPayload>
+        }
+        aggregate: {
+          args: Prisma.DesiKitchenAddonAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDesiKitchenAddon>
+        }
+        groupBy: {
+          args: Prisma.DesiKitchenAddonGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenAddonGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DesiKitchenAddonCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenAddonCountAggregateOutputType> | number
+        }
+      }
+    }
+    DesiKitchenItemAddon: {
+      payload: Prisma.$DesiKitchenItemAddonPayload<ExtArgs>
+      fields: Prisma.DesiKitchenItemAddonFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DesiKitchenItemAddonFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemAddonPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DesiKitchenItemAddonFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemAddonPayload>
+        }
+        findFirst: {
+          args: Prisma.DesiKitchenItemAddonFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemAddonPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DesiKitchenItemAddonFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemAddonPayload>
+        }
+        findMany: {
+          args: Prisma.DesiKitchenItemAddonFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemAddonPayload>[]
+        }
+        create: {
+          args: Prisma.DesiKitchenItemAddonCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemAddonPayload>
+        }
+        createMany: {
+          args: Prisma.DesiKitchenItemAddonCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DesiKitchenItemAddonCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemAddonPayload>[]
+        }
+        delete: {
+          args: Prisma.DesiKitchenItemAddonDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemAddonPayload>
+        }
+        update: {
+          args: Prisma.DesiKitchenItemAddonUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemAddonPayload>
+        }
+        deleteMany: {
+          args: Prisma.DesiKitchenItemAddonDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DesiKitchenItemAddonUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DesiKitchenItemAddonUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemAddonPayload>[]
+        }
+        upsert: {
+          args: Prisma.DesiKitchenItemAddonUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenItemAddonPayload>
+        }
+        aggregate: {
+          args: Prisma.DesiKitchenItemAddonAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDesiKitchenItemAddon>
+        }
+        groupBy: {
+          args: Prisma.DesiKitchenItemAddonGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenItemAddonGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DesiKitchenItemAddonCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenItemAddonCountAggregateOutputType> | number
+        }
+      }
+    }
+    DesiKitchenSalesImport: {
+      payload: Prisma.$DesiKitchenSalesImportPayload<ExtArgs>
+      fields: Prisma.DesiKitchenSalesImportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DesiKitchenSalesImportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenSalesImportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DesiKitchenSalesImportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenSalesImportPayload>
+        }
+        findFirst: {
+          args: Prisma.DesiKitchenSalesImportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenSalesImportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DesiKitchenSalesImportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenSalesImportPayload>
+        }
+        findMany: {
+          args: Prisma.DesiKitchenSalesImportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenSalesImportPayload>[]
+        }
+        create: {
+          args: Prisma.DesiKitchenSalesImportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenSalesImportPayload>
+        }
+        createMany: {
+          args: Prisma.DesiKitchenSalesImportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DesiKitchenSalesImportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenSalesImportPayload>[]
+        }
+        delete: {
+          args: Prisma.DesiKitchenSalesImportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenSalesImportPayload>
+        }
+        update: {
+          args: Prisma.DesiKitchenSalesImportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenSalesImportPayload>
+        }
+        deleteMany: {
+          args: Prisma.DesiKitchenSalesImportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DesiKitchenSalesImportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DesiKitchenSalesImportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenSalesImportPayload>[]
+        }
+        upsert: {
+          args: Prisma.DesiKitchenSalesImportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenSalesImportPayload>
+        }
+        aggregate: {
+          args: Prisma.DesiKitchenSalesImportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDesiKitchenSalesImport>
+        }
+        groupBy: {
+          args: Prisma.DesiKitchenSalesImportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenSalesImportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DesiKitchenSalesImportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenSalesImportCountAggregateOutputType> | number
+        }
+      }
+    }
+    DesiKitchenDailySale: {
+      payload: Prisma.$DesiKitchenDailySalePayload<ExtArgs>
+      fields: Prisma.DesiKitchenDailySaleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DesiKitchenDailySaleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenDailySalePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DesiKitchenDailySaleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenDailySalePayload>
+        }
+        findFirst: {
+          args: Prisma.DesiKitchenDailySaleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenDailySalePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DesiKitchenDailySaleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenDailySalePayload>
+        }
+        findMany: {
+          args: Prisma.DesiKitchenDailySaleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenDailySalePayload>[]
+        }
+        create: {
+          args: Prisma.DesiKitchenDailySaleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenDailySalePayload>
+        }
+        createMany: {
+          args: Prisma.DesiKitchenDailySaleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DesiKitchenDailySaleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenDailySalePayload>[]
+        }
+        delete: {
+          args: Prisma.DesiKitchenDailySaleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenDailySalePayload>
+        }
+        update: {
+          args: Prisma.DesiKitchenDailySaleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenDailySalePayload>
+        }
+        deleteMany: {
+          args: Prisma.DesiKitchenDailySaleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DesiKitchenDailySaleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DesiKitchenDailySaleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenDailySalePayload>[]
+        }
+        upsert: {
+          args: Prisma.DesiKitchenDailySaleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenDailySalePayload>
+        }
+        aggregate: {
+          args: Prisma.DesiKitchenDailySaleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDesiKitchenDailySale>
+        }
+        groupBy: {
+          args: Prisma.DesiKitchenDailySaleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenDailySaleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DesiKitchenDailySaleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenDailySaleCountAggregateOutputType> | number
+        }
+      }
+    }
+    DesiKitchenProductSale: {
+      payload: Prisma.$DesiKitchenProductSalePayload<ExtArgs>
+      fields: Prisma.DesiKitchenProductSaleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DesiKitchenProductSaleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenProductSalePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DesiKitchenProductSaleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenProductSalePayload>
+        }
+        findFirst: {
+          args: Prisma.DesiKitchenProductSaleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenProductSalePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DesiKitchenProductSaleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenProductSalePayload>
+        }
+        findMany: {
+          args: Prisma.DesiKitchenProductSaleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenProductSalePayload>[]
+        }
+        create: {
+          args: Prisma.DesiKitchenProductSaleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenProductSalePayload>
+        }
+        createMany: {
+          args: Prisma.DesiKitchenProductSaleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DesiKitchenProductSaleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenProductSalePayload>[]
+        }
+        delete: {
+          args: Prisma.DesiKitchenProductSaleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenProductSalePayload>
+        }
+        update: {
+          args: Prisma.DesiKitchenProductSaleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenProductSalePayload>
+        }
+        deleteMany: {
+          args: Prisma.DesiKitchenProductSaleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DesiKitchenProductSaleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DesiKitchenProductSaleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenProductSalePayload>[]
+        }
+        upsert: {
+          args: Prisma.DesiKitchenProductSaleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DesiKitchenProductSalePayload>
+        }
+        aggregate: {
+          args: Prisma.DesiKitchenProductSaleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDesiKitchenProductSale>
+        }
+        groupBy: {
+          args: Prisma.DesiKitchenProductSaleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenProductSaleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DesiKitchenProductSaleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DesiKitchenProductSaleCountAggregateOutputType> | number
         }
       }
     }
@@ -1999,6 +2524,91 @@ export const DishScalarFieldEnum = {
 export type DishScalarFieldEnum = (typeof DishScalarFieldEnum)[keyof typeof DishScalarFieldEnum]
 
 
+export const DesiKitchenItemScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DesiKitchenItemScalarFieldEnum = (typeof DesiKitchenItemScalarFieldEnum)[keyof typeof DesiKitchenItemScalarFieldEnum]
+
+
+export const DesiKitchenItemVariantScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  label: 'label',
+  price: 'price',
+  sortOrder: 'sortOrder'
+} as const
+
+export type DesiKitchenItemVariantScalarFieldEnum = (typeof DesiKitchenItemVariantScalarFieldEnum)[keyof typeof DesiKitchenItemVariantScalarFieldEnum]
+
+
+export const DesiKitchenAddonScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  price: 'price',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DesiKitchenAddonScalarFieldEnum = (typeof DesiKitchenAddonScalarFieldEnum)[keyof typeof DesiKitchenAddonScalarFieldEnum]
+
+
+export const DesiKitchenItemAddonScalarFieldEnum = {
+  itemId: 'itemId',
+  addonId: 'addonId'
+} as const
+
+export type DesiKitchenItemAddonScalarFieldEnum = (typeof DesiKitchenItemAddonScalarFieldEnum)[keyof typeof DesiKitchenItemAddonScalarFieldEnum]
+
+
+export const DesiKitchenSalesImportScalarFieldEnum = {
+  id: 'id',
+  fileName: 'fileName',
+  reportType: 'reportType',
+  fromDate: 'fromDate',
+  toDate: 'toDate',
+  createdAt: 'createdAt'
+} as const
+
+export type DesiKitchenSalesImportScalarFieldEnum = (typeof DesiKitchenSalesImportScalarFieldEnum)[keyof typeof DesiKitchenSalesImportScalarFieldEnum]
+
+
+export const DesiKitchenDailySaleScalarFieldEnum = {
+  id: 'id',
+  importId: 'importId',
+  saleDate: 'saleDate',
+  invoices: 'invoices',
+  subtotal: 'subtotal',
+  vat: 'vat',
+  discount: 'discount',
+  total: 'total'
+} as const
+
+export type DesiKitchenDailySaleScalarFieldEnum = (typeof DesiKitchenDailySaleScalarFieldEnum)[keyof typeof DesiKitchenDailySaleScalarFieldEnum]
+
+
+export const DesiKitchenProductSaleScalarFieldEnum = {
+  id: 'id',
+  importId: 'importId',
+  productName: 'productName',
+  qty: 'qty',
+  total: 'total',
+  matched: 'matched',
+  matchLabel: 'matchLabel',
+  itemId: 'itemId',
+  variantId: 'variantId'
+} as const
+
+export type DesiKitchenProductSaleScalarFieldEnum = (typeof DesiKitchenProductSaleScalarFieldEnum)[keyof typeof DesiKitchenProductSaleScalarFieldEnum]
+
+
 export const MealPlanTemplateScalarFieldEnum = {
   id: 'id',
   label: 'label',
@@ -2468,6 +3078,41 @@ export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMode
 
 
 /**
+ * Reference to a field of type 'DesiKitchenCategory'
+ */
+export type EnumDesiKitchenCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DesiKitchenCategory'>
+    
+
+
+/**
+ * Reference to a field of type 'DesiKitchenCategory[]'
+ */
+export type ListEnumDesiKitchenCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DesiKitchenCategory[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DesiKitchenSalesReportType'
+ */
+export type EnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DesiKitchenSalesReportType'>
+    
+
+
+/**
+ * Reference to a field of type 'DesiKitchenSalesReportType[]'
+ */
+export type ListEnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DesiKitchenSalesReportType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'PlanType'
  */
 export type EnumPlanTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlanType'>
@@ -2492,13 +3137,6 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -2704,6 +3342,13 @@ export type GlobalOmitConfig = {
   permission?: Prisma.PermissionOmit
   rolePermission?: Prisma.RolePermissionOmit
   dish?: Prisma.DishOmit
+  desiKitchenItem?: Prisma.DesiKitchenItemOmit
+  desiKitchenItemVariant?: Prisma.DesiKitchenItemVariantOmit
+  desiKitchenAddon?: Prisma.DesiKitchenAddonOmit
+  desiKitchenItemAddon?: Prisma.DesiKitchenItemAddonOmit
+  desiKitchenSalesImport?: Prisma.DesiKitchenSalesImportOmit
+  desiKitchenDailySale?: Prisma.DesiKitchenDailySaleOmit
+  desiKitchenProductSale?: Prisma.DesiKitchenProductSaleOmit
   mealPlanTemplate?: Prisma.MealPlanTemplateOmit
   mealPlanTemplateItem?: Prisma.MealPlanTemplateItemOmit
   customer?: Prisma.CustomerOmit

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useCallback, useContext, useState } from 'react'
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react'
 
 export type NotificationType = 'success' | 'error' | 'info' | 'warning'
 
@@ -55,15 +55,18 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const info = useCallback((message: string, duration?: number) => show(message, 'info', duration), [show])
   const warning = useCallback((message: string, duration?: number) => show(message, 'warning', duration), [show])
 
-  const value: NotificationContextValue = {
-    notifications,
-    show,
-    dismiss,
-    success,
-    error,
-    info,
-    warning,
-  }
+  const value = useMemo<NotificationContextValue>(
+    () => ({
+      notifications,
+      show,
+      dismiss,
+      success,
+      error,
+      info,
+      warning,
+    }),
+    [notifications, show, dismiss, success, error, info, warning]
+  )
 
   return (
     <NotificationContext.Provider value={value}>

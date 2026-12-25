@@ -65,6 +65,115 @@ model Dish {
   @@index([name])
 }
 
+enum DesiKitchenCategory {
+  TEA
+  BUN_KEBABS
+  SNACKS_ROLLS
+  BIRYANI
+  SWEET_TREAT
+}
+
+/// Restaurant catalog for Desi Kitchen. Separate from meal-plan `Dish` rows.
+model DesiKitchenItem {
+  id          Int                      @id @default(autoincrement())
+  name        String
+  description String?
+  category    DesiKitchenCategory
+  status      String                   @default("ACTIVE")
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+  variants    DesiKitchenItemVariant[]
+  addons      DesiKitchenItemAddon[]
+  sales       DesiKitchenProductSale[]
+
+  @@index([category])
+  @@index([status])
+  @@index([name])
+}
+
+model DesiKitchenItemVariant {
+  id        Int             @id @default(autoincrement())
+  itemId    Int
+  item      DesiKitchenItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  label     String
+  price     Float
+  sortOrder Int             @default(0)
+  sales     DesiKitchenProductSale[]
+
+  @@index([itemId])
+}
+
+model DesiKitchenAddon {
+  id        Int                    @id @default(autoincrement())
+  name      String                 @unique
+  price     Float
+  status    String                 @default("ACTIVE")
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+  items     DesiKitchenItemAddon[]
+}
+
+model DesiKitchenItemAddon {
+  itemId  Int
+  addonId Int
+  item    DesiKitchenItem  @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  addon   DesiKitchenAddon @relation(fields: [addonId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, addonId])
+  @@index([addonId])
+}
+
+enum DesiKitchenSalesReportType {
+  DAILY_SALES
+  SALES_BY_PRODUCT
+}
+
+model DesiKitchenSalesImport {
+  id         Int                         @id @default(autoincrement())
+  fileName   String
+  reportType DesiKitchenSalesReportType
+  fromDate   DateTime
+  toDate     DateTime
+  createdAt  DateTime                    @default(now())
+  dailyRows  DesiKitchenDailySale[]
+  productRows DesiKitchenProductSale[]
+
+  @@index([reportType, fromDate, toDate])
+}
+
+model DesiKitchenDailySale {
+  id        Int                     @id @default(autoincrement())
+  importId  Int
+  import    DesiKitchenSalesImport  @relation(fields: [importId], references: [id], onDelete: Cascade)
+  saleDate  DateTime
+  invoices  Int                     @default(0)
+  subtotal  Float                   @default(0)
+  vat       Float                   @default(0)
+  discount  Float                   @default(0)
+  total     Float                   @default(0)
+
+  @@index([importId])
+  @@index([saleDate])
+}
+
+model DesiKitchenProductSale {
+  id          Int                      @id @default(autoincrement())
+  importId    Int
+  import      DesiKitchenSalesImport   @relation(fields: [importId], references: [id], onDelete: Cascade)
+  productName String
+  qty         Float                    @default(0)
+  total       Float                    @default(0)
+  matched     Boolean                  @default(false)
+  matchLabel  String?
+  itemId      Int?
+  variantId   Int?
+  item        DesiKitchenItem?         @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  variant     DesiKitchenItemVariant?  @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([importId])
+  @@index([itemId])
+}
+
 /// Reusable labeled **week menu** (Mon–Sun by row): optimized for copying onto customer weekly meal plans.
 /// `planType` and `days` describe contract metadata (today: weekly + 7 days is typical); monthly/custom kept for longer-term longer contracts.
 model MealPlanTemplate {

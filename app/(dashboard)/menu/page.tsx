@@ -1,9 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { Suspense, useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { formatCategory } from '@/lib/utils'
 import { useNotification } from '@/components/notifications/NotificationContext'
+import { DesiKitchenMenuView } from '@/components/desi-kitchen/DesiKitchenMenuView'
 
 interface Dish {
   id: string
@@ -22,7 +24,18 @@ interface Dish {
 
 
 export default function MenuPage() {
+  return (
+    <Suspense fallback={<div className="text-sm text-gray-500">Loading...</div>}>
+      <MenuPageContent />
+    </Suspense>
+  )
+}
+
+function MenuPageContent() {
   const toast = useNotification()
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const menuTab = searchParams.get('tab') === 'desi' ? 'desi' : 'meal'
   const [dishes, setDishes] = useState<Dish[]>([])
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
@@ -55,9 +68,10 @@ export default function MenuPage() {
   }, [filters])
 
   useEffect(() => {
+    if (menuTab !== 'meal') return
     fetchDishes(currentPage)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, filters])
+  }, [currentPage, filters, menuTab])
 
   const fetchDishes = async (page: number = currentPage) => {
     setLoading(true)
@@ -173,20 +187,48 @@ export default function MenuPage() {
       <div className="flex justify-between items-center mb-3 lg:mb-6">
         <h1 className="text-lg lg:text-2xl font-bold text-gray-900">Menu Management</h1>
         <div className="flex gap-2">
-          <button
-            onClick={handleExport}
-            className="px-3 py-1.5 lg:px-4 lg:py-2 text-sm bg-black text-white rounded hover:bg-gray-800"
-          >
-            Export to Excel
-          </button>
+          {menuTab === 'meal' && (
+            <button
+              onClick={handleExport}
+              className="px-3 py-1.5 lg:px-4 lg:py-2 text-sm bg-black text-white rounded hover:bg-gray-800"
+            >
+              Export to Excel
+            </button>
+          )}
           <Link
-            href="/menu/new"
+            href={menuTab === 'desi' ? '/menu/desi/new' : '/menu/new'}
             className="px-3 py-1.5 lg:px-4 lg:py-2 text-sm bg-nutrafi-primary text-white rounded hover:bg-nutrafi-dark"
           >
-            Add New Dish
+            {menuTab === 'desi' ? 'Add Desi Kitchen Item' : 'Add New Dish'}
           </Link>
         </div>
       </div>
+
+      <div className="inline-flex rounded-full border border-gray-400 bg-gray-300 p-1 text-sm font-bold mb-3 lg:mb-4">
+        <button
+          type="button"
+          onClick={() => router.replace('/menu')}
+          className={`px-4 py-1.5 rounded-full whitespace-nowrap transition-colors ${
+            menuTab === 'meal' ? 'bg-white text-black shadow-sm' : 'text-black hover:bg-gray-200'
+          }`}
+        >
+          Meal Menu
+        </button>
+        <button
+          type="button"
+          onClick={() => router.replace('/menu?tab=desi')}
+          className={`px-4 py-1.5 rounded-full whitespace-nowrap transition-colors ${
+            menuTab === 'desi' ? 'bg-white text-black shadow-sm' : 'text-black hover:bg-gray-200'
+          }`}
+        >
+          Desi Kitchen
+        </button>
+      </div>
+
+      {menuTab === 'desi' ? (
+        <DesiKitchenMenuView />
+      ) : (
+        <>
 
       {/* Filters */}
       <div className="bg-white p-2 lg:p-4 rounded shadow lg:rounded-lg mb-3 lg:mb-6">
@@ -426,6 +468,8 @@ export default function MenuPage() {
             </div>
           )}
         </div>
+      )}
+        </>
       )}
 
        {/* Ingredients Modal */}

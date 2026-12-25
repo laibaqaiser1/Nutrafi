@@ -225,6 +225,80 @@ export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
 }
 
+export type EnumDesiKitchenCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.DesiKitchenCategory | Prisma.EnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.DesiKitchenCategory[] | Prisma.ListEnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DesiKitchenCategory[] | Prisma.ListEnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDesiKitchenCategoryFilter<$PrismaModel> | $Enums.DesiKitchenCategory
+}
+
+export type EnumDesiKitchenCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DesiKitchenCategory | Prisma.EnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.DesiKitchenCategory[] | Prisma.ListEnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DesiKitchenCategory[] | Prisma.ListEnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDesiKitchenCategoryWithAggregatesFilter<$PrismaModel> | $Enums.DesiKitchenCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDesiKitchenCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDesiKitchenCategoryFilter<$PrismaModel>
+}
+
+export type EnumDesiKitchenSalesReportTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DesiKitchenSalesReportType | Prisma.EnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DesiKitchenSalesReportType[] | Prisma.ListEnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DesiKitchenSalesReportType[] | Prisma.ListEnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDesiKitchenSalesReportTypeFilter<$PrismaModel> | $Enums.DesiKitchenSalesReportType
+}
+
+export type EnumDesiKitchenSalesReportTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DesiKitchenSalesReportType | Prisma.EnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DesiKitchenSalesReportType[] | Prisma.ListEnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DesiKitchenSalesReportType[] | Prisma.ListEnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDesiKitchenSalesReportTypeWithAggregatesFilter<$PrismaModel> | $Enums.DesiKitchenSalesReportType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDesiKitchenSalesReportTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDesiKitchenSalesReportTypeFilter<$PrismaModel>
+}
+
+export type BoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
+export type IntNullableFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
+}
+
+export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
 export type EnumPlanTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.PlanType | Prisma.EnumPlanTypeFieldRefInput<$PrismaModel>
   in?: $Enums.PlanType[] | Prisma.ListEnumPlanTypeFieldRefInput<$PrismaModel>
@@ -293,51 +367,11 @@ export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
   _max?: Prisma.NestedJsonNullableFilter<$PrismaModel>
 }
 
-export type BoolFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
-}
-
-export type IntNullableFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
-  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
-}
-
 export type EnumDishCategoryNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.DishCategory | Prisma.EnumDishCategoryFieldRefInput<$PrismaModel> | null
   in?: $Enums.DishCategory[] | Prisma.ListEnumDishCategoryFieldRefInput<$PrismaModel> | null
   notIn?: $Enums.DishCategory[] | Prisma.ListEnumDishCategoryFieldRefInput<$PrismaModel> | null
   not?: Prisma.NestedEnumDishCategoryNullableFilter<$PrismaModel> | $Enums.DishCategory | null
-}
-
-export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedBoolFilter<$PrismaModel>
-  _max?: Prisma.NestedBoolFilter<$PrismaModel>
-}
-
-export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
-  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
-  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
 export type EnumDishCategoryNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -775,6 +809,69 @@ export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedFloatNullableFilter<$PrismaModel>
 }
 
+export type NestedEnumDesiKitchenCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.DesiKitchenCategory | Prisma.EnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.DesiKitchenCategory[] | Prisma.ListEnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DesiKitchenCategory[] | Prisma.ListEnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDesiKitchenCategoryFilter<$PrismaModel> | $Enums.DesiKitchenCategory
+}
+
+export type NestedEnumDesiKitchenCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DesiKitchenCategory | Prisma.EnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.DesiKitchenCategory[] | Prisma.ListEnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DesiKitchenCategory[] | Prisma.ListEnumDesiKitchenCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDesiKitchenCategoryWithAggregatesFilter<$PrismaModel> | $Enums.DesiKitchenCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDesiKitchenCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDesiKitchenCategoryFilter<$PrismaModel>
+}
+
+export type NestedEnumDesiKitchenSalesReportTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DesiKitchenSalesReportType | Prisma.EnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DesiKitchenSalesReportType[] | Prisma.ListEnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DesiKitchenSalesReportType[] | Prisma.ListEnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDesiKitchenSalesReportTypeFilter<$PrismaModel> | $Enums.DesiKitchenSalesReportType
+}
+
+export type NestedEnumDesiKitchenSalesReportTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DesiKitchenSalesReportType | Prisma.EnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DesiKitchenSalesReportType[] | Prisma.ListEnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DesiKitchenSalesReportType[] | Prisma.ListEnumDesiKitchenSalesReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDesiKitchenSalesReportTypeWithAggregatesFilter<$PrismaModel> | $Enums.DesiKitchenSalesReportType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDesiKitchenSalesReportTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDesiKitchenSalesReportTypeFilter<$PrismaModel>
+}
+
+export type NestedBoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
+export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
 export type NestedEnumPlanTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.PlanType | Prisma.EnumPlanTypeFieldRefInput<$PrismaModel>
   in?: $Enums.PlanType[] | Prisma.ListEnumPlanTypeFieldRefInput<$PrismaModel>
@@ -816,40 +913,11 @@ export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
 }
 
-export type NestedBoolFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
-}
-
 export type NestedEnumDishCategoryNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.DishCategory | Prisma.EnumDishCategoryFieldRefInput<$PrismaModel> | null
   in?: $Enums.DishCategory[] | Prisma.ListEnumDishCategoryFieldRefInput<$PrismaModel> | null
   notIn?: $Enums.DishCategory[] | Prisma.ListEnumDishCategoryFieldRefInput<$PrismaModel> | null
   not?: Prisma.NestedEnumDishCategoryNullableFilter<$PrismaModel> | $Enums.DishCategory | null
-}
-
-export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedBoolFilter<$PrismaModel>
-  _max?: Prisma.NestedBoolFilter<$PrismaModel>
-}
-
-export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
-  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
-  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumDishCategoryNullableWithAggregatesFilter<$PrismaModel = never> = {

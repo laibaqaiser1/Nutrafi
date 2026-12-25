@@ -38,6 +38,41 @@ export type RolePermission = Prisma.RolePermissionModel
  */
 export type Dish = Prisma.DishModel
 /**
+ * Model DesiKitchenItem
+ * Restaurant catalog for Desi Kitchen. Separate from meal-plan `Dish` rows.
+ */
+export type DesiKitchenItem = Prisma.DesiKitchenItemModel
+/**
+ * Model DesiKitchenItemVariant
+ * 
+ */
+export type DesiKitchenItemVariant = Prisma.DesiKitchenItemVariantModel
+/**
+ * Model DesiKitchenAddon
+ * 
+ */
+export type DesiKitchenAddon = Prisma.DesiKitchenAddonModel
+/**
+ * Model DesiKitchenItemAddon
+ * 
+ */
+export type DesiKitchenItemAddon = Prisma.DesiKitchenItemAddonModel
+/**
+ * Model DesiKitchenSalesImport
+ * 
+ */
+export type DesiKitchenSalesImport = Prisma.DesiKitchenSalesImportModel
+/**
+ * Model DesiKitchenDailySale
+ * 
+ */
+export type DesiKitchenDailySale = Prisma.DesiKitchenDailySaleModel
+/**
+ * Model DesiKitchenProductSale
+ * 
+ */
+export type DesiKitchenProductSale = Prisma.DesiKitchenProductSaleModel
+/**
  * Model MealPlanTemplate
  * Reusable labeled **week menu** (Mon–Sun by row): optimized for copying onto customer weekly meal plans.
  * `planType` and `days` describe contract metadata (today: weekly + 7 days is typical); monthly/custom kept for longer-term longer contracts.

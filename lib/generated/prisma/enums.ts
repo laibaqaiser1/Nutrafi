@@ -9,6 +9,25 @@
 * 🟢 You can import this file directly.
 */
 
+export const DesiKitchenCategory = {
+  TEA: 'TEA',
+  BUN_KEBABS: 'BUN_KEBABS',
+  SNACKS_ROLLS: 'SNACKS_ROLLS',
+  BIRYANI: 'BIRYANI',
+  SWEET_TREAT: 'SWEET_TREAT'
+} as const
+
+export type DesiKitchenCategory = (typeof DesiKitchenCategory)[keyof typeof DesiKitchenCategory]
+
+
+export const DesiKitchenSalesReportType = {
+  DAILY_SALES: 'DAILY_SALES',
+  SALES_BY_PRODUCT: 'SALES_BY_PRODUCT'
+} as const
+
+export type DesiKitchenSalesReportType = (typeof DesiKitchenSalesReportType)[keyof typeof DesiKitchenSalesReportType]
+
+
 export const WhatsAppMessageDirection = {
   INBOUND: 'INBOUND',
   OUTBOUND: 'OUTBOUND'

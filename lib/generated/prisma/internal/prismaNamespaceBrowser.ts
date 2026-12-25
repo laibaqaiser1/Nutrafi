@@ -53,6 +53,13 @@ export const ModelName = {
   Permission: 'Permission',
   RolePermission: 'RolePermission',
   Dish: 'Dish',
+  DesiKitchenItem: 'DesiKitchenItem',
+  DesiKitchenItemVariant: 'DesiKitchenItemVariant',
+  DesiKitchenAddon: 'DesiKitchenAddon',
+  DesiKitchenItemAddon: 'DesiKitchenItemAddon',
+  DesiKitchenSalesImport: 'DesiKitchenSalesImport',
+  DesiKitchenDailySale: 'DesiKitchenDailySale',
+  DesiKitchenProductSale: 'DesiKitchenProductSale',
   MealPlanTemplate: 'MealPlanTemplate',
   MealPlanTemplateItem: 'MealPlanTemplateItem',
   Customer: 'Customer',
@@ -136,6 +143,91 @@ export const DishScalarFieldEnum = {
 } as const
 
 export type DishScalarFieldEnum = (typeof DishScalarFieldEnum)[keyof typeof DishScalarFieldEnum]
+
+
+export const DesiKitchenItemScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DesiKitchenItemScalarFieldEnum = (typeof DesiKitchenItemScalarFieldEnum)[keyof typeof DesiKitchenItemScalarFieldEnum]
+
+
+export const DesiKitchenItemVariantScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  label: 'label',
+  price: 'price',
+  sortOrder: 'sortOrder'
+} as const
+
+export type DesiKitchenItemVariantScalarFieldEnum = (typeof DesiKitchenItemVariantScalarFieldEnum)[keyof typeof DesiKitchenItemVariantScalarFieldEnum]
+
+
+export const DesiKitchenAddonScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  price: 'price',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DesiKitchenAddonScalarFieldEnum = (typeof DesiKitchenAddonScalarFieldEnum)[keyof typeof DesiKitchenAddonScalarFieldEnum]
+
+
+export const DesiKitchenItemAddonScalarFieldEnum = {
+  itemId: 'itemId',
+  addonId: 'addonId'
+} as const
+
+export type DesiKitchenItemAddonScalarFieldEnum = (typeof DesiKitchenItemAddonScalarFieldEnum)[keyof typeof DesiKitchenItemAddonScalarFieldEnum]
+
+
+export const DesiKitchenSalesImportScalarFieldEnum = {
+  id: 'id',
+  fileName: 'fileName',
+  reportType: 'reportType',
+  fromDate: 'fromDate',
+  toDate: 'toDate',
+  createdAt: 'createdAt'
+} as const
+
+export type DesiKitchenSalesImportScalarFieldEnum = (typeof DesiKitchenSalesImportScalarFieldEnum)[keyof typeof DesiKitchenSalesImportScalarFieldEnum]
+
+
+export const DesiKitchenDailySaleScalarFieldEnum = {
+  id: 'id',
+  importId: 'importId',
+  saleDate: 'saleDate',
+  invoices: 'invoices',
+  subtotal: 'subtotal',
+  vat: 'vat',
+  discount: 'discount',
+  total: 'total'
+} as const
+
+export type DesiKitchenDailySaleScalarFieldEnum = (typeof DesiKitchenDailySaleScalarFieldEnum)[keyof typeof DesiKitchenDailySaleScalarFieldEnum]
+
+
+export const DesiKitchenProductSaleScalarFieldEnum = {
+  id: 'id',
+  importId: 'importId',
+  productName: 'productName',
+  qty: 'qty',
+  total: 'total',
+  matched: 'matched',
+  matchLabel: 'matchLabel',
+  itemId: 'itemId',
+  variantId: 'variantId'
+} as const
+
+export type DesiKitchenProductSaleScalarFieldEnum = (typeof DesiKitchenProductSaleScalarFieldEnum)[keyof typeof DesiKitchenProductSaleScalarFieldEnum]
 
 
 export const MealPlanTemplateScalarFieldEnum = {

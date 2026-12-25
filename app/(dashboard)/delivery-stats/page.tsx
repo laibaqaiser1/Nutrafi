@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { format, startOfDay } from 'date-fns'
 import { DateOrRangePicker } from '@/components/date-or-range-picker'
+import { DesiKitchenDeliveryStats } from '@/components/desi-kitchen/DesiKitchenDeliveryStats'
 import type { DeliveryStatsSummary } from '@/lib/delivery-stats'
 
 export default function DeliveryStatsPage() {
+  const [statsTab, setStatsTab] = useState<'meal' | 'desi'>('meal')
   const [startDate, setStartDate] = useState<Date | undefined>(() => startOfDay(new Date()))
   const [endDate, setEndDate] = useState<Date>(() => startOfDay(new Date()))
   const [stats, setStats] = useState<DeliveryStatsSummary | null>(null)
@@ -59,21 +61,48 @@ export default function DeliveryStatsPage() {
         <div>
           <h1 className="text-lg lg:text-2xl font-bold text-gray-900">Delivery stats</h1>
         </div>
-        <DateOrRangePicker
-          startDate={startDate}
-          endDate={endDate}
-          onDateChange={handleDateChange}
-          initialPreset="today"
-          clearToPreset="today"
-          presets={[
-            { value: 'today', label: 'Today' },
-            { value: 'yesterday', label: 'Yesterday' },
-            { value: 60 * 24 * 7, label: 'Last 7 days' },
-            { value: 60 * 24 * 30, label: 'Last 30 days' },
-          ]}
-        />
+        {statsTab === 'meal' && (
+          <DateOrRangePicker
+            startDate={startDate}
+            endDate={endDate}
+            onDateChange={handleDateChange}
+            initialPreset="today"
+            clearToPreset="today"
+            presets={[
+              { value: 'today', label: 'Today' },
+              { value: 'yesterday', label: 'Yesterday' },
+              { value: 60 * 24 * 7, label: 'Last 7 days' },
+              { value: 60 * 24 * 30, label: 'Last 30 days' },
+            ]}
+          />
+        )}
       </div>
 
+      <div className="inline-flex rounded-full border border-gray-400 bg-gray-300 p-1 text-sm font-bold mb-4">
+        <button
+          type="button"
+          onClick={() => setStatsTab('meal')}
+          className={`px-4 py-1.5 rounded-full whitespace-nowrap transition-colors ${
+            statsTab === 'meal' ? 'bg-white text-black shadow-sm' : 'text-black hover:bg-gray-200'
+          }`}
+        >
+          Meal plans
+        </button>
+        <button
+          type="button"
+          onClick={() => setStatsTab('desi')}
+          className={`px-4 py-1.5 rounded-full whitespace-nowrap transition-colors ${
+            statsTab === 'desi' ? 'bg-white text-black shadow-sm' : 'text-black hover:bg-gray-200'
+          }`}
+        >
+          Desi Kitchen
+        </button>
+      </div>
+
+      {statsTab === 'desi' ? (
+        <DesiKitchenDeliveryStats />
+      ) : (
+        <>
       {error && (
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
           {error}
@@ -166,6 +195,8 @@ export default function DeliveryStatsPage() {
           </div>
         </div>
       </div>
+        </>
+      )}
     </div>
   )
 }
