@@ -59,27 +59,32 @@ export async function getLatestDesiKitchenSalesRange(): Promise<{ from: string; 
 export async function importDesiKitchenSalesReport(params: {
   fileName: string
   report: ParsedSalesReport
+  saleDate?: string
 }) {
-  const fromDate = noonUtc(params.report.fromDate)
-  const toDate = noonUtc(params.report.toDate)
-
   if (params.report.reportType === 'DAILY_SALES') {
     return importDailySales({
       fileName: params.fileName,
-      fromDate,
-      toDate,
+      fromDate: noonUtc(params.report.fromDate),
+      toDate: noonUtc(params.report.toDate),
       from: params.report.fromDate,
       to: params.report.toDate,
       rows: params.report.rows,
     })
   }
 
+  const saleDate = params.saleDate?.trim() || ''
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(saleDate)) {
+    throw new Error('Pick the sale date before uploading a Sales by Product report.')
+  }
+  if (params.report.fromDate !== params.report.toDate) {
+    throw new Error(
+      `This Sales by Product report covers ${formatDay(params.report.fromDate)} to ${formatDay(params.report.toDate)}. Export one day, pick that date, then upload so each dish is saved for that day.`
+    )
+  }
+
   return importProductSales({
     fileName: params.fileName,
-    fromDate,
-    toDate,
-    from: params.report.fromDate,
-    to: params.report.toDate,
+    saleDate,
     rows: params.report.rows,
   })
 }
@@ -155,53 +160,37 @@ async function importDailySales(params: {
 
 async function importProductSales(params: {
   fileName: string
-  fromDate: Date
-  toDate: Date
-  from: string
-  to: string
+  saleDate: string
   rows: Array<{ productName: string; qty: number; total: number }>
 }) {
-  const existingSamePeriod = await prisma.desiKitchenSalesImport.findFirst({
+  const saleDay = noonUtc(params.saleDate)
+  const coveringPeriod = await prisma.desiKitchenSalesImport.findFirst({
     where: {
       reportType: 'SALES_BY_PRODUCT',
-      fromDate: params.fromDate,
-      toDate: params.toDate,
-    },
-    select: { id: true, fileName: true },
-  })
-
-  if (existingSamePeriod) {
-    const range = await getLatestDesiKitchenSalesRange()
-    return {
-      id: existingSamePeriod.id,
-      reportType: 'SALES_BY_PRODUCT' as const,
-      fromDate: params.from,
-      toDate: params.to,
-      statsFrom: range?.from ?? params.from,
-      statsTo: range?.to ?? params.to,
-      rowCount: 0,
-      matchedCount: 0,
-      addedDates: 0,
-      skippedDates: 0,
-      duplicate: true,
-      message: `This Sales by Product period (${formatDay(params.from)} to ${formatDay(params.to)}) is already imported. Existing quantities and sales stay as they are.`,
-    }
-  }
-
-  const overlapping = await prisma.desiKitchenSalesImport.findFirst({
-    where: {
-      reportType: 'SALES_BY_PRODUCT',
-      fromDate: { lte: params.toDate },
-      toDate: { gte: params.fromDate },
+      fromDate: { lte: saleDay },
+      toDate: { gte: saleDay },
+      NOT: {
+        fromDate: saleDay,
+        toDate: saleDay,
+      },
     },
     select: { fromDate: true, toDate: true },
   })
 
-  if (overlapping) {
+  if (coveringPeriod) {
     throw new Error(
-      `This Sales by Product report (${formatDay(params.from)} to ${formatDay(params.to)}) overlaps an import already saved for ${formatDay(dateKey(overlapping.fromDate))} to ${formatDay(dateKey(overlapping.toDate))}. Upload a separate period so each day's dish sales are counted once.`
+      `Dish sales for ${formatDay(params.saleDate)} are already included in the Sales by Product report for ${formatDay(dateKey(coveringPeriod.fromDate))} to ${formatDay(dateKey(coveringPeriod.toDate))}.`
     )
   }
+
+  const existingDay = await prisma.desiKitchenSalesImport.findFirst({
+    where: {
+      reportType: 'SALES_BY_PRODUCT',
+      fromDate: saleDay,
+      toDate: saleDay,
+    },
+    select: { id: true },
+  })
 
   const targets = await loadMenuTargets()
   const productRows = params.rows.map((row) => {
@@ -217,31 +206,36 @@ async function importProductSales(params: {
     }
   })
 
+  if (existingDay) {
+    await prisma.desiKitchenSalesImport.delete({ where: { id: existingDay.id } })
+  }
+
   const created = await prisma.desiKitchenSalesImport.create({
     data: {
       fileName: params.fileName,
       reportType: 'SALES_BY_PRODUCT',
-      fromDate: params.fromDate,
-      toDate: params.toDate,
+      fromDate: saleDay,
+      toDate: saleDay,
       productRows: { create: productRows },
     },
   })
 
-  const range = await getLatestDesiKitchenSalesRange()
   const matchedCount = productRows.filter((row) => row.matched).length
   return {
     id: created.id,
     reportType: 'SALES_BY_PRODUCT' as const,
-    fromDate: params.from,
-    toDate: params.to,
-    statsFrom: range?.from ?? params.from,
-    statsTo: range?.to ?? params.to,
+    fromDate: params.saleDate,
+    toDate: params.saleDate,
+    statsFrom: params.saleDate,
+    statsTo: params.saleDate,
     rowCount: productRows.length,
     matchedCount,
-    addedDates: 0,
+    addedDates: 1,
     skippedDates: 0,
     duplicate: false,
-    message: `Added ${productRows.length} products to dish sales. ${matchedCount} matched the Desi Kitchen menu.`,
+    message: existingDay
+      ? `Updated dish sales for ${formatDay(params.saleDate)}. ${matchedCount} products matched the Desi Kitchen menu.`
+      : `Saved dish sales for ${formatDay(params.saleDate)}. ${matchedCount} products matched the Desi Kitchen menu.`,
   }
 }
 
@@ -257,11 +251,7 @@ export async function getDesiKitchenSalesStats(from: string, to: string) {
       orderBy: { saleDate: 'asc' },
     }),
     prisma.desiKitchenSalesImport.findMany({
-      where: {
-        reportType: 'SALES_BY_PRODUCT',
-        fromDate: { lte: toDate },
-        toDate: { gte: fromDate },
-      },
+      where: { reportType: 'SALES_BY_PRODUCT' },
       include: {
         productRows: {
           include: { item: true, variant: true },
@@ -270,6 +260,13 @@ export async function getDesiKitchenSalesStats(from: string, to: string) {
       orderBy: { fromDate: 'asc' },
     }),
   ])
+
+  const productImportsInRange = productImports.filter((row) => {
+    const importFrom = dateKey(row.fromDate)
+    const importTo = dateKey(row.toDate)
+    if (importFrom === importTo) return importFrom >= from && importFrom <= to
+    return from <= importFrom && to >= importTo
+  })
 
   const dailyByDate = new Map<
     string,
@@ -296,12 +293,23 @@ export async function getDesiKitchenSalesStats(from: string, to: string) {
   let deliveryCharges = 0
   let deliveryChargeQty = 0
 
-  for (const productImport of productImports) {
+  const dishByDate = new Map<string, { date: string; dishesSold: number; dishSales: number }>()
+
+  for (const productImport of productImportsInRange) {
+    const importFrom = dateKey(productImport.fromDate)
+    const importTo = dateKey(productImport.toDate)
+    const dayKey = importFrom === importTo ? importFrom : null
     for (const row of productImport.productRows) {
       if (row.matchLabel === 'Delivery charge') {
         deliveryCharges += row.total
         deliveryChargeQty += row.qty
         continue
+      }
+      if (dayKey && row.matched) {
+        const day = dishByDate.get(dayKey) ?? { date: dayKey, dishesSold: 0, dishSales: 0 }
+        day.dishesSold += row.qty
+        day.dishSales += row.total
+        dishByDate.set(dayKey, day)
       }
       if (row.matched && row.matchLabel) {
         const key = row.matchLabel
@@ -337,7 +345,23 @@ export async function getDesiKitchenSalesStats(from: string, to: string) {
     .map((row) => ({ ...row, qty: round2(row.qty), sales: round2(row.sales) }))
     .sort((a, b) => b.qty - a.qty || a.productName.localeCompare(b.productName))
 
-  const byDay = [...dailyByDate.values()].sort((a, b) => a.date.localeCompare(b.date))
+  const dayKeys = new Set([...dailyByDate.keys(), ...dishByDate.keys()])
+  const byDay = [...dayKeys]
+    .sort((a, b) => a.localeCompare(b))
+    .map((date) => {
+      const daily = dailyByDate.get(date)
+      const dishes = dishByDate.get(date)
+      return {
+        date,
+        invoices: daily?.invoices ?? 0,
+        subtotal: daily?.subtotal ?? 0,
+        vat: daily?.vat ?? 0,
+        discount: daily?.discount ?? 0,
+        total: daily?.total ?? 0,
+        dishesSold: dishes ? round2(dishes.dishesSold) : null,
+        dishSales: dishes ? round2(dishes.dishSales) : null,
+      }
+    })
   const dishesSold = round2(byDish.reduce((sum, row) => sum + row.qty, 0))
   const dishSales = round2(byDish.reduce((sum, row) => sum + row.sales, 0))
   const invoices = byDay.reduce((sum, row) => sum + row.invoices, 0)
@@ -369,16 +393,16 @@ export async function getDesiKitchenSalesStats(from: string, to: string) {
     byDish,
     unmatched,
     byDay,
-    productReports: productImports.map((row) => ({
+    productReports: productImportsInRange.map((row) => ({
       fileName: row.fileName,
       from: dateKey(row.fromDate),
       to: dateKey(row.toDate),
     })),
-    productReport: productImports[0]
+    productReport: productImportsInRange[0]
       ? {
-          fileName: productImports[0].fileName,
-          from: dateKey(productImports[0].fromDate),
-          to: dateKey(productImports[0].toDate),
+          fileName: productImportsInRange[0].fileName,
+          from: dateKey(productImportsInRange[0].fromDate),
+          to: dateKey(productImportsInRange[0].toDate),
         }
       : null,
     recentImports: latestImports.map((row) => ({

@@ -25,9 +25,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Upload a .xlsx, .xls, or .csv report' }, { status: 400 })
     }
 
+    const saleDateRaw = form.get('saleDate')
+    const saleDate = typeof saleDateRaw === 'string' ? saleDateRaw.trim() : ''
+    if (saleDate && !/^\d{4}-\d{2}-\d{2}$/.test(saleDate)) {
+      return NextResponse.json({ error: 'Pick a valid sale date' }, { status: 400 })
+    }
+
     const buffer = Buffer.from(await file.arrayBuffer())
     const report = parseDesiKitchenSalesWorkbook(buffer)
-    const result = await importDesiKitchenSalesReport({ fileName, report })
+    const result = await importDesiKitchenSalesReport({
+      fileName,
+      report,
+      saleDate: saleDate || undefined,
+    })
     return NextResponse.json(result)
   } catch (error) {
     console.error('desi kitchen sales import error:', error)

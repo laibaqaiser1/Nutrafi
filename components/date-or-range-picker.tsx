@@ -21,7 +21,7 @@ const XIcon = ({ className }: { className?: string }) => (
 );
 
 /** Minutes rolling window, or fixed calendar days */
-export type PresetValue = number | "today" | "yesterday";
+export type PresetValue = number | "today" | "yesterday" | "month";
 type PresetRange = PresetValue | "custom";
 
 export interface PresetOption {
@@ -62,6 +62,10 @@ function rangeForPreset(preset: PresetValue): { start: Date; end: Date } {
     y.setDate(y.getDate() - 1);
     return { start: y, end: y };
   }
+  if (preset === "month") {
+    const start = new Date(end.getFullYear(), end.getMonth(), 1);
+    return { start, end };
+  }
   const start = new Date(Date.now() - preset * 60 * 1000);
   return { start, end: new Date() };
 }
@@ -75,6 +79,11 @@ function matchesPreset(preset: PresetValue, start: Date, end: Date): boolean {
     const y = startOfLocalDay(new Date());
     y.setDate(y.getDate() - 1);
     return sameDay(start, y) && sameDay(end, y);
+  }
+  if (preset === "month") {
+    const today = startOfLocalDay(new Date());
+    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    return sameDay(start, monthStart) && sameDay(end, today);
   }
   const timeDiff = end.getTime() - start.getTime();
   const tolerance = 60 * 1000;

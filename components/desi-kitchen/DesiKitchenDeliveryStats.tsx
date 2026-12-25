@@ -15,7 +15,15 @@ type SalesStats = {
   dailySales: number
   byDish: Array<{ dishName: string; qty: number; sales: number; posNames: string[] }>
   unmatched: Array<{ productName: string; qty: number; sales: number }>
-  byDay: Array<{ date: string; invoices: number; total: number; vat: number; discount: number }>
+  byDay: Array<{
+    date: string
+    invoices: number
+    total: number
+    vat: number
+    discount: number
+    dishesSold: number | null
+    dishSales: number | null
+  }>
   productReport: { fileName: string; from: string; to: string } | null
   productReports?: Array<{ fileName: string; from: string; to: string }>
 }
@@ -29,6 +37,7 @@ export function DesiKitchenDeliveryStats() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [rangeReady, setRangeReady] = useState(false)
+  const [saleDate, setSaleDate] = useState(() => format(startOfDay(new Date()), 'yyyy-MM-dd'))
 
   const fetchStats = useCallback(async (from: Date, to: Date) => {
     setLoading(true)
@@ -79,12 +88,17 @@ export function DesiKitchenDeliveryStats() {
 
   const handleUpload = async (file: File | null) => {
     if (!file) return
+    if (!saleDate) {
+      setError('Pick the sale date before uploading the report.')
+      return
+    }
     setUploading(true)
     setError(null)
     setNotice(null)
     try {
       const form = new FormData()
       form.set('file', file)
+      form.set('saleDate', saleDate)
       const res = await fetch('/api/desi-kitchen/sales/import', { method: 'POST', body: form })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error || 'Failed to import report')
@@ -113,25 +127,36 @@ export function DesiKitchenDeliveryStats() {
   return (
     <div>
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
-        <label className="inline-flex items-center gap-2 text-sm">
-          <span className="px-3 py-2 rounded-lg bg-nutrafi-primary text-white font-medium cursor-pointer">
-            {uploading ? 'Uploading…' : 'Upload Excel report'}
-          </span>
-          <input
-            type="file"
-            accept=".xlsx,.xls,.csv"
-            className="hidden"
-            disabled={uploading}
-            onChange={(e) => {
-              const file = e.target.files?.[0] ?? null
-              e.target.value = ''
-              void handleUpload(file)
-            }}
-          />
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          <label className="inline-flex items-center gap-2 text-sm">
+            <span className="text-gray-700 font-medium whitespace-nowrap">Sale date</span>
+            <input
+              type="date"
+              value={saleDate}
+              onChange={(e) => setSaleDate(e.target.value)}
+              className="h-10 px-3 border border-gray-300 rounded-lg text-sm text-gray-900"
+            />
+          </label>
+          <label className="inline-flex items-center gap-2 text-sm">
+            <span className="px-3 py-2 rounded-lg bg-nutrafi-primary text-white font-medium cursor-pointer">
+              {uploading ? 'Uploading…' : 'Upload Excel report'}
+            </span>
+            <input
+              type="file"
+              accept=".xlsx,.xls,.csv"
+              className="hidden"
+              disabled={uploading}
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null
+                e.target.value = ''
+                void handleUpload(file)
+              }}
+            />
+          </label>
           <span className="text-xs text-gray-500">
-            New periods add to the totals. The same dates stay counted once.
+            Pick the day, then upload that day&apos;s Sales by Product report.
           </span>
-        </label>
+        </div>
         <DateOrRangePicker
           startDate={startDate}
           endDate={endDate}
@@ -145,6 +170,7 @@ export function DesiKitchenDeliveryStats() {
             { value: 'today', label: 'Today' },
             { value: 'yesterday', label: 'Yesterday' },
             { value: 60 * 24 * 7, label: 'Last 7 days' },
+            { value: 'month', label: 'This month' },
             { value: 60 * 24 * 30, label: 'Last 30 days' },
           ]}
         />
@@ -234,6 +260,8 @@ export function DesiKitchenDeliveryStats() {
               <thead className="bg-nutrafi-primary text-left text-white sticky top-0">
                 <tr>
                   <th className="px-4 py-2 font-semibold">Date</th>
+                  <th className="px-4 py-2 font-semibold text-right">Dishes sold</th>
+                  <th className="px-4 py-2 font-semibold text-right">Dish sales (AED)</th>
                   <th className="px-4 py-2 font-semibold text-right">Invoices</th>
                   <th className="px-4 py-2 font-semibold text-right">Total (AED)</th>
                 </tr>
@@ -241,24 +269,36 @@ export function DesiKitchenDeliveryStats() {
               <tbody>
                 {!stats || stats.byDay.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="px-4 py-8 text-center text-gray-500">
-                      {loading ? 'Loading…' : 'Upload a Daily Sales Report to see day-by-day totals'}
+                    <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+                      {loading ? 'Loading…' : 'Upload a day Sales by Product report or a Daily Sales Report'}
                     </td>
                   </tr>
                 ) : (
                   stats.byDay.map((row) => (
                     <tr key={row.date} className="border-t border-gray-100">
                       <td className="px-4 py-2">{format(new Date(row.date + 'T12:00:00'), 'EEE, d MMM yyyy')}</td>
-                      <td className="px-4 py-2 text-right tabular-nums">{row.invoices}</td>
-                      <td className="px-4 py-2 text-right tabular-nums font-medium">{row.total.toFixed(2)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{row.dishesSold ?? '—'}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{row.dishSales == null ? '—' : row.dishSales.toFixed(2)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{row.invoices || '—'}</td>
+                      <td className="px-4 py-2 text-right tabular-nums font-medium">{row.total ? row.total.toFixed(2) : '—'}</td>
                     </tr>
                   ))
                 )}
                 {stats && stats.byDay.length > 0 && (
                   <tr className="border-t-2 border-nutrafi-primary/40 bg-[#f0f4e8] font-semibold">
                     <td className="px-4 py-2">TOTAL</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{stats.invoices}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{stats.dailySales.toFixed(2)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">
+                      {stats.byDay.some((row) => row.dishesSold != null)
+                        ? stats.byDay.reduce((sum, row) => sum + (row.dishesSold ?? 0), 0)
+                        : '—'}
+                    </td>
+                    <td className="px-4 py-2 text-right tabular-nums">
+                      {stats.byDay.some((row) => row.dishSales != null)
+                        ? stats.byDay.reduce((sum, row) => sum + (row.dishSales ?? 0), 0).toFixed(2)
+                        : '—'}
+                    </td>
+                    <td className="px-4 py-2 text-right tabular-nums">{stats.invoices || '—'}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{stats.dailySales ? stats.dailySales.toFixed(2) : '—'}</td>
                   </tr>
                 )}
               </tbody>

@@ -7,7 +7,10 @@ import { importDesiKitchenSalesReport } from '../lib/desi-kitchen/sales-stats'
 dotenv.config()
 
 async function main() {
-  const files = process.argv.slice(2)
+  const args = process.argv.slice(2)
+  const dateFlag = args.indexOf('--date')
+  const saleDate = dateFlag >= 0 ? args[dateFlag + 1] : undefined
+  const files = args.filter((arg, index) => arg !== '--date' && index !== dateFlag + 1)
   if (files.length === 0) {
     throw new Error('Pass one or more Excel report paths')
   }
@@ -19,6 +22,7 @@ async function main() {
     const result = await importDesiKitchenSalesReport({
       fileName: path.basename(abs),
       report,
+      saleDate,
     })
     console.log(result)
   }
